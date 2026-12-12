@@ -1,7 +1,8 @@
 # Guide du professeur : ajouter du contenu sur Bod'Tests
 
-Bonne nouvelle : **il n'y a rien à configurer et rien à installer.**
-Un dossier = un chapitre. Un fichier = un quiz, des flashcards ou une leçon.
+Bonne nouvelle : **il n'y a rien à configurer, rien à installer et aucun code à modifier.**
+Un dossier dans `chapitres/` = un chapitre. Un fichier dedans = un quiz, des flashcards ou une leçon.
+Le site détecte **tout seul** les nouveaux dossiers et les nouveaux fichiers à chaque mise en ligne.
 
 ---
 
@@ -22,7 +23,8 @@ chapitres/04 - My new chapter/quiz-vocabulary.json
 
 Le `/` crée le dossier automatiquement. Collez le contenu, puis **Commit changes**.
 
-- Le numéro au début (`04 - `) sert seulement à **ranger les chapitres dans l'ordre**. Il n'est pas affiché.
+- Le numéro au début (`04 - `) est **facultatif** : il sert seulement à choisir l'ordre des chapitres et n'est pas affiché.
+  Sans numéro, les chapitres sont rangés par ordre alphabétique.
 - Pour un titre avec un caractère spécial (comme `?`, interdit dans les noms de dossiers sous Windows)
   ou pour choisir une petite icône, ajoutez dans le dossier un fichier `_dossier.json` :
   ```json
@@ -42,7 +44,9 @@ Le `/` crée le dossier automatiquement. Collez le contenu, puis **Commit change
 | `.md` (Markdown) | Leçon |
 | `.html` ou `.pdf` | Affiché tel quel. Le type est deviné grâce au nom : `quiz-…`, `flashcards-…`, sinon leçon |
 
-Astuce : commencez le nom du fichier par `quiz-`, `flashcards-` ou `lecon-`, c'est plus clair pour tout le monde.
+Le nom du fichier n'a pas d'importance : le site lit le contenu pour savoir si c'est un quiz, des flashcards ou une leçon.
+Il comprend aussi les variantes que Claude produit souvent (`question` / `options` / `correctAnswer`, `term` / `definition`…),
+et même un fichier où l'on a collé toute la réponse de Claude avec le bloc ` ```json `. Un fichier `.txt` devient une leçon.
 
 ## 4. Demander les fichiers à Claude (copier-coller)
 

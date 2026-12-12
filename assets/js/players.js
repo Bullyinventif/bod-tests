@@ -48,7 +48,7 @@
 
   function topBar(ctx, extra = "") {
     return `<div class="activity-top">
-      <button class="icon-btn" data-back aria-label="Retour au dossier" title="Retour">${Icon("arrow-left")}</button>
+      <button class="icon-btn" data-back aria-label="Back to the folder" title="Back">${Icon("arrow-left")}</button>
       ${extra}
     </div>`;
   }
@@ -67,7 +67,7 @@
     let i = 0, correct = 0, streak = 0, locked = false;
     root.innerHTML = `<div class="activity">
       ${topBar(ctx, `<div class="progress" role="progressbar" aria-label="Progression"><div class="progress-bar"></div></div>
-      <div class="streak" title="Bonnes réponses d'affilée">${Icon("fire")}<span data-streak>0</span></div>`)}
+      <div class="streak" title="Correct answers in a row">${Icon("fire")}<span data-streak>0</span></div>`)}
       <div data-stage></div>
     </div>`;
     wireBack(root, ctx);
@@ -75,7 +75,7 @@
     const bar = root.querySelector(".progress-bar");
     const streakEl = root.querySelector("[data-streak]");
 
-    if (!qs.length) { stage.innerHTML = `<div class="card empty">${Icon("checkbox-on")}Ce quiz ne contient pas encore de question.</div>`; return; }
+    if (!qs.length) { stage.innerHTML = `<div class="card empty">${Icon("checkbox-on")}This quiz has no questions yet.</div>`; return; }
 
     function show() {
       locked = false;
@@ -85,7 +85,7 @@
         <div class="question">${inline(q.q)}</div>
         <div class="choices">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="key">${k + 1}</span><span>${inline(c)}</span></button>`).join("")}</div>
         <div class="feedback" aria-live="polite"></div>
-        <div class="btn-row" hidden><button class="btn" data-next>${i + 1 < qs.length ? "Continuer" : "Voir mon résultat"}</button></div>
+        <div class="btn-row" hidden><button class="btn" data-next>${i + 1 < qs.length ? "Continue" : "See my result"}</button></div>
       </div>`);
       stage.replaceChildren(card);
       card.querySelectorAll(".choice").forEach(b => (b.onclick = () => answer(+b.dataset.k, card)));
@@ -106,11 +106,11 @@
         btns[k].classList.add("correct");
         Fx.good(btns[k]);
         fb.className = "feedback ok";
-        fb.innerHTML = Icon("check") + "<div><strong>Bravo !</strong> " + (q.explain ? inline(q.explain) : "") + "</div>";
+        fb.innerHTML = Icon("check") + "<div><strong>Well done!</strong> " + (q.explain ? inline(q.explain) : "") + "</div>";
         const S = Store.REWARDS;
         if (streak % S.streakSize === 0) {
           Store.add(S.streakBolts, S.streakGlasses);
-          Fx.toast(`Série parfaite ! +${S.streakBolts} éclairs et +${S.streakGlasses} lunette`, "fire");
+          Fx.toast(`Perfect streak! +${S.streakBolts} bolts and +${S.streakGlasses} glasses`, "fire");
           Fx.reward(btns[k], S.streakBolts, S.streakGlasses);
         }
       } else {
@@ -119,7 +119,7 @@
         if (btns[q.answer]) btns[q.answer].classList.add("correct");
         Fx.bad(btns[k]);
         fb.className = "feedback ko";
-        fb.innerHTML = Icon("close") + `<div>La bonne réponse était : <strong>${inline(q.choices[q.answer])}</strong>. ` + (q.explain ? inline(q.explain) : "") + "</div>";
+        fb.innerHTML = Icon("close") + `<div>The right answer was: <strong>${inline(q.choices[q.answer])}</strong>. ` + (q.explain ? inline(q.explain) : "") + "</div>";
       }
       streakEl.textContent = streak;
       Fx.pop(streakEl.parentElement);
@@ -138,22 +138,22 @@
     async function end() {
       const score20 = Math.round((correct / qs.length) * 40) / 2; // note sur 20, au demi-point
       const gains = await finish(ctx, "quiz", null, score20);
-      const msg = score20 >= 20 ? "Parfait, rien à redire !" : score20 >= 18 ? "Excellent travail !" : score20 >= 14 ? "Très bien, continue comme ça !" : score20 >= 10 ? "C'est un bon début, refais-le pour progresser !" : "Courage, relis la leçon et réessaie !";
+      const msg = score20 >= 20 ? "Perfect, nothing to add!" : score20 >= 18 ? "Excellent work!" : score20 >= 14 ? "Very good, keep it up!" : score20 >= 10 ? "Good start, try again to improve!" : "Keep going, read the lesson again and retry!";
       const icon = score20 >= 18 ? "trophy" : score20 >= 14 ? "star" : score20 >= 10 ? "thumbs-up" : "book-open";
       const card = h(`<div class="card result">
         <div class="result-icon">${Icon(icon)}</div>
         <div class="muted">${esc(ctx.title)}</div>
-        <div class="score">${String(score20).replace(".", ",")}<small> /20</small></div>
-        <div>${correct} bonne${correct > 1 ? "s" : ""} réponse${correct > 1 ? "s" : ""} sur ${qs.length}</div>
+        <div class="score">${score20}<small> /20</small></div>
+        <div>${correct} correct answer${correct > 1 ? "s" : ""} out of ${qs.length}</div>
         <p class="msg">${msg}</p>
         <div class="gains">
           <span class="gain bolt">${Icon("zap")} +${gains.bolts}</span>
           ${gains.glasses ? `<span class="gain glasses">${Icon("sunglasses")} +${gains.glasses}</span>` : ""}
         </div>
-        ${!gains.glasses && score20 >= 18 ? `<p class="muted">Tu as déjà gagné les lunettes de ce quiz.</p>` : ""}
+        ${!gains.glasses && score20 >= 18 ? `<p class="muted">You already won the glasses for this quiz.</p>` : ""}
         <div class="btn-row center">
-          <button class="btn secondary" data-again>${Icon("reload")} Recommencer</button>
-          <button class="btn" data-done>${Icon("folder")} Retour au dossier</button>
+          <button class="btn secondary" data-again>${Icon("reload")} Try again</button>
+          <button class="btn" data-done>${Icon("folder")} Back to the folder</button>
         </div>
       </div>`);
       stage.replaceChildren(card);
@@ -179,34 +179,34 @@
     root.innerHTML = `<div class="activity">
       ${topBar(ctx, `<div class="progress"><div class="progress-bar"></div></div>`)}
       <h1>${esc(ctx.title)}</h1>
-      <p class="muted">Clique sur la carte (ou appuie sur Espace) pour la retourner. Flèches gauche / droite pour changer de carte.</p>
+      <p class="muted">Click the card (or press Space) to flip it. Use the left / right arrows to change cards.</p>
       <div data-stage></div>
     </div>`;
     wireBack(root, ctx);
     const stage = root.querySelector("[data-stage]");
     const bar = root.querySelector(".progress-bar");
-    if (!cards.length) { stage.innerHTML = `<div class="card empty">${Icon("card-text")}Ce paquet ne contient pas encore de carte.</div>`; return; }
+    if (!cards.length) { stage.innerHTML = `<div class="card empty">${Icon("card-text")}This deck has no cards yet.</div>`; return; }
 
     stage.innerHTML = `
-      <div class="flash-stage"><div class="flashcard" tabindex="0" role="button" aria-label="Retourner la carte">
+      <div class="flash-stage"><div class="flashcard" tabindex="0" role="button" aria-label="Flip the card">
         <div class="flash-face flash-front"></div><div class="flash-face flash-back"></div>
       </div></div>
       <div class="flash-nav">
-        <button class="icon-btn" data-prev aria-label="Carte précédente">${Icon("arrow-left")}</button>
+        <button class="icon-btn" data-prev aria-label="Previous card">${Icon("arrow-left")}</button>
         <span class="flash-count"></span>
-        <button class="icon-btn" data-next aria-label="Carte suivante">${Icon("arrow-right")}</button>
+        <button class="icon-btn" data-next aria-label="Next card">${Icon("arrow-right")}</button>
       </div>
       <div class="btn-row center">
-        <button class="btn secondary" data-shuffle>${Icon("shuffle")} Mélanger</button>
-        <button class="btn success" data-finish disabled>${Icon("check")} J'ai tout révisé</button>
+        <button class="btn secondary" data-shuffle>${Icon("shuffle")} Shuffle</button>
+        <button class="btn success" data-finish disabled>${Icon("check")} I've reviewed them all</button>
       </div>`;
     const card = stage.querySelector(".flashcard");
     const front = stage.querySelector(".flash-front"), backEl = stage.querySelector(".flash-back");
     const finishBtn = stage.querySelector("[data-finish]");
 
     function render() {
-      front.innerHTML = "<small>Recto</small>" + inline(cards[i].front) + `<span class="hint">${Icon("refresh")} Clique pour retourner</span>`;
-      backEl.innerHTML = "<small>Verso</small>" + inline(cards[i].back);
+      front.innerHTML = "<small>Front</small>" + inline(cards[i].front) + `<span class="hint">${Icon("refresh")} Click to flip</span>`;
+      backEl.innerHTML = "<small>Back</small>" + inline(cards[i].back);
       stage.querySelector(".flash-count").textContent = `${i + 1} / ${cards.length}`;
     }
     async function flip() {
@@ -243,7 +243,7 @@
     };
     finishBtn.onclick = async () => {
       const gains = await finish(ctx, "flashcards");
-      Fx.toast(`Bravo, paquet révisé ! +${gains.bolts} éclairs`, "zap");
+      Fx.toast(`Deck reviewed! +${gains.bolts} bolts`, "zap");
       finishBtn.disabled = true;
       await Fx.reward(finishBtn, gains.bolts, gains.glasses);
     };
@@ -258,7 +258,7 @@
       body = data.url.match(/\.pdf$/i)
         ? `<iframe class="frame" src="${esc(data.url)}" title="${esc(ctx.title)}"></iframe>`
         : `<iframe class="frame" src="${esc(data.url)}" title="${esc(ctx.title)}" sandbox="allow-scripts allow-forms allow-popups"></iframe>`;
-      body += `<p class="muted">Le fichier ne s'affiche pas ? <a href="${esc(data.url)}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>.</p>`;
+      body += `<p class="muted">File not showing? <a href="${esc(data.url)}" target="_blank" rel="noopener">Open it in a new tab</a>.</p>`;
     } else if (data.markdown != null) {
       body = `<div class="card lesson">${markdown(data.markdown)}</div>`;
     } else {
@@ -275,7 +275,7 @@
         ${secs || (data.text ? `<p>${inline(data.text)}</p>` : "")}
       </div>`;
     }
-    const label = Icon("check") + (ctx.type === "lesson" ? " J'ai terminé la leçon" : " J'ai terminé");
+    const label = Icon("check") + (ctx.type === "lesson" ? " I've finished the lesson" : " I'm done");
     root.innerHTML = `<div class="activity">${topBar(ctx, `<div class="grow activity-title"><span class="type-tile t-${ctx.type}">${Icon(Content.TYPES[ctx.type].icon)}</span>${esc(ctx.title)}</div>`)}
       ${body}
       <div class="btn-row center"><button class="btn" data-finish>${label}</button></div>
@@ -287,8 +287,8 @@
     btn.onclick = async () => {
       btn.disabled = true;
       const gains = await finish(ctx, ctx.type);
-      btn.innerHTML = Icon("check") + " Terminé";
-      Fx.toast(`Bien joué ! +${gains.bolts} éclairs`, "zap");
+      btn.innerHTML = Icon("check") + " Done";
+      Fx.toast(`Nice job! +${gains.bolts} bolts`, "zap");
       await Fx.reward(btn, gains.bolts, gains.glasses);
       setTimeout(ctx.back, 600);
     };

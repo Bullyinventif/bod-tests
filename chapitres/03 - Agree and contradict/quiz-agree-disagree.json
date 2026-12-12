@@ -1,15 +1,88 @@
 {
   "type": "quiz",
   "title": "So do I / Neither do I",
-  "description": "Être d'accord ou contredire avec les bons auxiliaires.",
+  "description": "Agree or disagree with the right auxiliaries.",
   "questions": [
-    { "q": "\"I love pizza.\" — \"___ I.\" (accord)", "choices": ["So do", "Neither do", "So am", "I do too not"], "answer": 0 },
-    { "q": "\"I don't like spiders.\" — \"___ I.\" (accord)", "choices": ["So do", "Neither do", "So don't", "Neither am"], "answer": 1 },
-    { "q": "\"I'm tired.\" — \"So ___ I.\"", "choices": ["do", "did", "am", "have"], "answer": 2, "explain": "On reprend l'auxiliaire de la phrase : I'm → am." },
-    { "q": "\"I can swim.\" — \"Oh, I ___.\" (contradiction)", "choices": ["can't", "can", "don't", "am not"], "answer": 0 },
-    { "q": "\"I didn't go out yesterday.\" — \"Neither ___ I.\"", "choices": ["do", "did", "was", "have"], "answer": 1 },
-    { "q": "\"I've never been to London.\" — \"Oh, I ___!\" (contradiction)", "choices": ["have", "haven't", "did", "am"], "answer": 0 },
-    { "q": "\"She was late.\" — \"So ___ he.\"", "choices": ["did", "was", "is", "were"], "answer": 1 },
-    { "q": "\"I don't eat meat.\" — \"I ___.\" (contradiction)", "choices": ["don't", "do", "am", "does"], "answer": 1 }
+    {
+      "q": "\"I love pizza.\" — \"___ I.\" (agree)",
+      "choices": [
+        "So do",
+        "Neither do",
+        "So am",
+        "I do too not"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "\"I don't like spiders.\" — \"___ I.\" (agree)",
+      "choices": [
+        "So do",
+        "Neither do",
+        "So don't",
+        "Neither am"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "\"I'm tired.\" — \"So ___ I.\"",
+      "choices": [
+        "do",
+        "did",
+        "am",
+        "have"
+      ],
+      "answer": 2,
+      "explain": "Repeat the auxiliary of the sentence: I'm → am."
+    },
+    {
+      "q": "\"I can swim.\" — \"Oh, I ___.\" (disagree)",
+      "choices": [
+        "can't",
+        "can",
+        "don't",
+        "am not"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "\"I didn't go out yesterday.\" — \"Neither ___ I.\"",
+      "choices": [
+        "do",
+        "did",
+        "was",
+        "have"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "\"I've never been to London.\" — \"Oh, I ___!\" (disagree)",
+      "choices": [
+        "have",
+        "haven't",
+        "did",
+        "am"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "\"She was late.\" — \"So ___ he.\"",
+      "choices": [
+        "did",
+        "was",
+        "is",
+        "were"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "\"I don't eat meat.\" — \"I ___.\" (disagree)",
+      "choices": [
+        "don't",
+        "do",
+        "am",
+        "does"
+      ],
+      "answer": 1
+    }
   ]
 }

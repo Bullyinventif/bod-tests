@@ -9,19 +9,19 @@
           "name": "flashcards-holiday-words.json",
           "type": "flashcards",
           "title": "Holiday vocabulary",
-          "description": "Le vocabulaire des vacances, recto anglais / verso français."
+          "description": "Holiday vocabulary: English on the front, French on the back."
         },
         {
-          "name": "lecon-past-simple.json",
+          "name": "lesson-past-simple.json",
           "type": "lesson",
-          "title": "Le prétérit (past simple)",
-          "description": "Comment raconter ce que tu as fait cet été."
+          "title": "The past simple",
+          "description": "How to talk about what you did this summer."
         },
         {
           "name": "quiz-past-simple.json",
           "type": "quiz",
           "title": "Past simple : my summer",
-          "description": "Révise le prétérit avec tes souvenirs de vacances."
+          "description": "Practise the past simple with your holiday memories."
         }
       ]
     },
@@ -34,19 +34,19 @@
           "name": "flashcards-adjectives.json",
           "type": "flashcards",
           "title": "Adjectives of personality",
-          "description": "Les adjectifs pour décrire le caractère de quelqu'un."
+          "description": "Adjectives to describe someone's character."
         },
         {
-          "name": "lecon-describing-people.md",
+          "name": "lesson-describing-people.md",
           "type": "lesson",
           "title": "Describing people",
-          "description": "Pour décrire quelqu'un en anglais, on distingue l'apparence et la personnalité."
+          "description": "To describe someone in English, we talk about appearance and personality."
         },
         {
           "name": "quiz-personality.json",
           "type": "quiz",
           "title": "Personality adjectives",
-          "description": "Décris la personnalité de quelqu'un."
+          "description": "Describe someone's personality."
         }
       ]
     },
@@ -55,16 +55,16 @@
       "icon": "message-text",
       "files": [
         {
-          "name": "lecon-so-neither.json",
+          "name": "lesson-so-neither.json",
           "type": "lesson",
           "title": "So do I, neither do I",
-          "description": "Réagir à ce que dit quelqu'un."
+          "description": "How to react to what someone says."
         },
         {
           "name": "quiz-agree-disagree.json",
           "type": "quiz",
           "title": "So do I / Neither do I",
-          "description": "Être d'accord ou contredire avec les bons auxiliaires."
+          "description": "Agree or disagree with the right auxiliaries."
         }
       ]
     }

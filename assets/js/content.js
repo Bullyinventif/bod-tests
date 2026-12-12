@@ -1,17 +1,16 @@
-/* Bod'Tests : trouve les chapitres (dossiers) et leurs fichiers.
+/* Bod'Tests : trouve les chapitres (dossiers) et leurs fichiers, automatiquement.
 
-   Un site statique ne peut pas « lister » un dossier tout seul. On utilise donc, dans l'ordre :
-   1. Sur GitHub Pages (adresse en *.github.io) : l'API publique de GitHub, qui donne la liste
-      en direct. Un fichier ajouté apparaît donc tout de suite, sans rien faire.
-   2. Partout (Vercel, autre hébergeur, ou si l'API ne répond pas) : chapitres/index.json,
-      régénéré automatiquement par GitHub Actions et par Vercel à chaque mise en ligne. */
+   Un site statique ne peut pas « lister » un dossier tout seul. On utilise donc :
+   1. chapitres/index.json : la liste est recréée automatiquement à chaque mise en ligne
+      (action GitHub Pages, action « Liste des chapitres », build Vercel). Le prof n'y touche jamais.
+   2. Si cette liste manque, sur *.github.io : l'API publique de GitHub, qui lit le dépôt en direct. */
 (function () {
   const BASE = "chapitres/";
-  const EXT = /\.(json|md|html?|pdf)$/i;
+  const EXT = /\.(json|md|txt|html?|pdf)$/i;
   const TYPES = {
-    quiz: { icon: "checkbox-on", label: "Quiz" },
-    flashcards: { icon: "card-text", label: "Flashcards" },
-    lesson: { icon: "book-open", label: "Leçon" }
+    quiz: { icon: "checkbox-on", label: "Quiz", plural: "Quizzes" },
+    flashcards: { icon: "card-text", label: "Flashcards", plural: "Flashcards" },
+    lesson: { icon: "book-open", label: "Lesson", plural: "Lessons" }
   };
 
   // Dans un dossier : d'abord les leçons, puis les flashcards, puis les quiz.
@@ -87,16 +86,18 @@
 
     chapters() {
       if (!chaptersPromise) chaptersPromise = (async () => {
-        const manifest = await fromManifest().catch(() => []);
-        const live = await fromGitHub().catch(() => null);
-        const known = new Map(manifest.map(c => [c.folder, c]));
-        const raw = live || manifest;
+        // La liste chapitres/index.json est recréée à chaque mise en ligne : c'est la source principale.
+        // Si elle manque (par exemple GitHub Pages en mode « branche » sans action), on demande à GitHub.
+        const manifest = await fromManifest().catch(() => null);
+        const live = manifest ? null : await fromGitHub().catch(() => null);
+        const known = new Map((manifest || []).map(c => [c.folder, c]));
+        const raw = live || manifest || [];
         const out = [];
         for (const c of raw) {
           const m = known.get(c.folder) || {};
           let title = c.title || m.title, icon = c.icon || m.icon;
           if (live && c.hasMeta && !m.title) {
-            try { const meta = await getJSON(path(c.folder, "_dossier.json")); title = meta.titre; icon = meta.icone; } catch {}
+            try { const meta = await getJSON(path(c.folder, "_dossier.json")); title = meta.titre || meta.title; icon = meta.icone || meta.icon; } catch {}
           }
           const mFiles = new Map((m.files || []).map(f => [f.name, f]));
           out.push({
@@ -109,7 +110,7 @@
                 name: f.name,
                 path: path(c.folder, f.name),
                 key: "c:" + c.folder + "/" + f.name,
-                type: /\.md$/i.test(f.name) ? "lesson" : TYPES[mf.type] ? mf.type : guessType(f.name),
+                type: /\.(md|txt)$/i.test(f.name) ? "lesson" : TYPES[mf.type] ? mf.type : guessType(f.name),
                 title: mf.title || titleFromName(f.name),
                 description: mf.description || ""
               };
@@ -131,9 +132,10 @@
       const ext = (f.name.match(EXT) || [""])[0].toLowerCase();
       let data;
       if (ext === ".json") {
-        data = await getJSON(f.path);
-        data.type = TYPES[data.type] ? data.type : f.type;
-      } else if (ext === ".md") {
+        const r = await fetch(f.path, { cache: "no-cache" });
+        if (!r.ok) throw new Error(r.status);
+        data = Normalize.normalize(Normalize.parse(await r.text()), f.type);
+      } else if (ext === ".md" || ext === ".txt") {
         const r = await fetch(f.path, { cache: "no-cache" });
         if (!r.ok) throw new Error(r.status);
         data = { type: "lesson", title: f.title, markdown: await r.text() };

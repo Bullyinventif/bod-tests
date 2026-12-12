@@ -5,10 +5,13 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join, extname, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const { parse, normalize } = createRequire(import.meta.url)("../assets/js/normalize.js");
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "chapitres");
-const EXT = new Set([".json", ".md", ".html", ".htm", ".pdf"]);
+const EXT = new Set([".json", ".md", ".txt", ".html", ".htm", ".pdf"]);
 
 // Même logique que le site (assets/js/content.js) pour deviner le type d'un fichier.
 function guessType(name) {
@@ -31,14 +34,14 @@ for (const folder of readdirSync(DIR).sort((a, b) => a.localeCompare(b, "fr", { 
     const entry = { name: file, type: guessType(file) };
     if (ext === ".json") {
       try {
-        const data = JSON.parse(readFileSync(join(full, file), "utf8"));
-        if (data.type) entry.type = data.type;
+        const data = normalize(parse(readFileSync(join(full, file), "utf8")), entry.type);
+        entry.type = data.type;
         if (data.title) entry.title = data.title;
         if (data.description) entry.description = String(data.description).slice(0, 160);
       } catch (e) {
         console.warn(`⚠️  ${folder}/${file} n'est pas un JSON valide : ${e.message}`);
       }
-    } else if (ext === ".md") {
+    } else if (ext === ".md" || ext === ".txt") {
       entry.type = "lesson";
       const first = readFileSync(join(full, file), "utf8").match(/^#\s+(.+)$/m);
       if (first) entry.title = first[1].trim();
@@ -47,7 +50,8 @@ for (const folder of readdirSync(DIR).sort((a, b) => a.localeCompare(b, "fr", { 
     }
     files.push(entry);
   }
-  chapters.push({ folder, ...(meta.titre && { title: meta.titre }), ...(meta.icone && { icon: meta.icone }), files });
+  const title = meta.titre || meta.title, icon = meta.icone || meta.icon;
+  chapters.push({ folder, ...(title && { title }), ...(icon && { icon }), files });
 }
 
 const out = { generated: "auto", chapters };

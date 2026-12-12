@@ -42,7 +42,7 @@
     app.style.opacity = 0;
     window.scrollTo({ top: 0 });
 
-    const titles = { accueil: "Accueil", studio: "Studio", importer: "Importer", compte: "Compte" };
+    const titles = { accueil: "Home", studio: "Studio", importer: "Import", compte: "Account" };
     document.title = (titles[nav] ? titles[nav] + " · " : "") + "Bod'Tests";
 
     switch (page) {
