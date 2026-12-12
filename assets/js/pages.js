@@ -332,7 +332,12 @@
       if (!file) return;
       try {
         const d = JSON.parse(await file.text());
-        if (!["quiz", "flashcards"].includes(d.type) || !(d.questions || d.cards)) throw new Error();
+        const okQuiz = d.type === "quiz" && Array.isArray(d.questions) && d.questions.length && d.questions.every(q =>
+          q && typeof q.q === "string" && Array.isArray(q.choices) && q.choices.length >= 2 &&
+          q.choices.every(c => typeof c === "string") && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length);
+        const okCards = d.type === "flashcards" && Array.isArray(d.cards) && d.cards.length && d.cards.every(c =>
+          c && typeof c.front === "string" && typeof c.back === "string");
+        if (!okQuiz && !okCards) throw new Error();
         const a = { ...newArtifact(d.type), title: d.title || file.name.replace(/\.json$/i, ""), description: d.description || "" };
         if (d.type === "quiz") a.questions = d.questions; else a.cards = d.cards;
         Store.saveArtifact(a);

@@ -255,7 +255,7 @@
     if (data.embed) {
       body = data.url.match(/\.pdf$/i)
         ? `<iframe class="frame" src="${esc(data.url)}" title="${esc(ctx.title)}"></iframe>`
-        : `<iframe class="frame" src="${esc(data.url)}" title="${esc(ctx.title)}" sandbox="allow-scripts allow-forms allow-popups allow-same-origin"></iframe>`;
+        : `<iframe class="frame" src="${esc(data.url)}" title="${esc(ctx.title)}" sandbox="allow-scripts allow-forms allow-popups"></iframe>`;
       body += `<p class="muted">Le fichier ne s'affiche pas ? <a href="${esc(data.url)}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>.</p>`;
     } else if (data.markdown != null) {
       body = `<div class="card lesson">${markdown(data.markdown)}</div>`;
