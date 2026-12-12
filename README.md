@@ -38,8 +38,8 @@ Pas besoin de toucher à `index.json` à la main.
 
 ## Le logo
 
-Le logo actuel est provisoire. Déposez votre logo Canva (format PNG, carré de préférence) sous le nom
-**`assets/logo.png`** : il remplace automatiquement le logo provisoire.
+Le logo (la paire de lunettes faite sur Canva) est dans **`assets/logo.png`**. Pour le changer, il suffit de remplacer ce fichier.
+L'icône de l'onglet est `assets/favicon.png`.
 
 ## Structure
 

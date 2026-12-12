@@ -6,14 +6,15 @@
   <title>Bod'Tests</title>
   <meta name="description" content="Les quiz, leçons et flashcards d'anglais de M. Bodin.">
   <meta name="theme-color" content="#14224A">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#/accueil" aria-label="Bod'Tests, accueil">
-      <!-- Le logo : déposez assets/logo.png (votre logo Canva) et il remplacera automatiquement le logo provisoire. -->
-      <img class="brand-logo" src="assets/logo.png" alt="" onerror="this.onerror=null;this.src='assets/logo.svg'">
+      <!-- Le logo : assets/logo.png (logo Canva). Pour le changer, remplacez simplement ce fichier. -->
+      <img class="brand-logo" src="assets/logo.png" alt="" onload="if(/logo\.png$/.test(this.src))this.parentNode.classList.add('has-logo')" onerror="this.onerror=null;this.src='assets/logo.svg'">
       <span class="brand-name">Bod'Tests</span>
     </a>
     <nav class="nav" aria-label="Navigation principale">
