@@ -509,3 +509,8 @@ textarea.input { resize: vertical; font-family: ui-monospace, "SFMono-Regular", 
 .status.error { color: var(--red-ink); }
 .card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
 .card h2 .px { color: var(--accent); }
+
+/* Page HTML du prof affichée dans le site */
+.page-activity .activity-top .btn { margin-left: auto; }
+.frame-tall { height: calc(100vh - 220px); min-height: 480px; }
+@media (max-width: 960px) { .frame-tall { height: calc(100vh - 260px); min-height: 380px; } }

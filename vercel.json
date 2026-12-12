@@ -1,4 +1,12 @@
 {
   "buildCommand": "node scripts/build-site.mjs",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/chapitres/(.*)\\.(html|htm)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "sandbox allow-scripts allow-forms allow-popups allow-modals" }
+      ]
+    }
+  ]
 }

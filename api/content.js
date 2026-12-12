@@ -30,7 +30,9 @@ module.exports = async (req, res) => {
     await Promise.all(files.map(async f => {
       const m = await metaFor(f);
       if (!byChapter.has(f.chapter)) byChapter.set(f.chapter, []);
-      byChapter.get(f.chapter).push({ name: f.name, url: f.url + "?v=" + new Date(f.uploadedAt).getTime(), ...m });
+      // Le site lit le fichier via api/file (même adresse que le site, HTML en bac à sable).
+      const url = "api/file?p=" + encodeURIComponent(f.chapter + "/" + f.name) + "&v=" + new Date(f.uploadedAt).getTime();
+      byChapter.get(f.chapter).push({ name: f.name, url, ...m });
     }));
     const chapters = [...byChapter].map(([folder, list]) => ({ folder, files: list }));
     // Le réseau de Vercel garde la réponse 10 s : les nouveaux fichiers apparaissent presque tout de suite.

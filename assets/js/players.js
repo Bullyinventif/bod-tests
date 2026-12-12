@@ -252,6 +252,46 @@
   }
 
   /* ===================== LEÇON ===================== */
+  /* ===================== PAGE HTML / PDF ===================== */
+  // La page du prof s'affiche dans le site. Les éclairs arrivent tout seuls au retour,
+  // une seule fois par fichier, si l'élève est resté au moins quelques secondes.
+  const MIN_SECONDS = 10;
+  let onLeave = null;
+  function page(root, data, ctx) {
+    const isPdf = /\.pdf($|[?&])/i.test(data.url) || /\.pdf$/i.test(ctx.key);
+    const already = Store.isDone(ctx.key);
+    const T = Content.TYPES[ctx.type] || Content.TYPES.lesson;
+    root.innerHTML = `<div class="activity page-activity">${topBar(ctx, `<div class="grow activity-title"><span class="type-tile t-${ctx.type}">${Icon(T.icon)}</span>${esc(ctx.title)}</div>
+        <a class="btn secondary small" href="${esc(data.url)}" target="_blank" rel="noopener">${Icon("external-link") || ""}<span>Full screen</span></a>`)}
+      <iframe class="frame frame-tall" src="${esc(data.url)}" title="${esc(ctx.title)}" ${isPdf ? "" : `sandbox="allow-scripts allow-forms allow-popups allow-modals"`}></iframe>
+      <p class="hint-line">${Icon("zap")} ${already ? "You already got your bolts for this page." : `Your +${Store.REWARDS.bolts[ctx.type] || 5} bolts arrive when you come back from this page.`}</p>
+    </div>`;
+    wireBack(root, ctx);
+    if (already) return;
+    const start = Date.now();
+    let away = 0, hiddenAt = 0;
+    // Si l'élève ouvre la page en plein écran (nouvel onglet), ce temps compte aussi.
+    const vis = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt) { away += Date.now() - hiddenAt; hiddenAt = 0; give(); }
+    };
+    document.addEventListener("visibilitychange", vis);
+    function give() {
+      const seconds = (Date.now() - start) / 1000;
+      if (seconds < MIN_SECONDS || Store.isDone(ctx.key)) return false;
+      const gains = Store.complete(ctx.key, { type: ctx.type, title: ctx.title });
+      setTimeout(() => {
+        Fx.toast(`Welcome back! +${gains.bolts} bolts`, "zap");
+        Fx.reward(document.querySelector("#app .page-head, #app h1") || null, gains.bolts, gains.glasses);
+      }, 450);
+      const hint = root.querySelector(".page-activity .hint-line");
+      if (hint) hint.innerHTML = `${Icon("zap")} Bolts collected!`;
+      return true;
+    }
+    onLeave = () => { document.removeEventListener("visibilitychange", vis); give(); };
+  }
+
+  /* ===================== LEÇON ===================== */
   function lesson(root, data, ctx) {
     let body = "";
     if (data.embed) {
@@ -296,11 +336,15 @@
 
   window.Players = {
     esc, inline, markdown, h,
-    stop() { keyHandler = null; },
+    stop() {
+      keyHandler = null;
+      const leave = onLeave; onLeave = null;
+      if (leave) leave();
+    },
     play(root, data, ctx) {
       keyHandler = null;
-      // Un fichier HTML/PDF s'affiche tel quel, avec un bouton « J'ai terminé ».
-      if (data.embed) return lesson(root, data, ctx);
+      // Une page HTML/PDF s'affiche dans le site ; les éclairs arrivent au retour.
+      if (data.embed) return page(root, data, ctx);
       if (ctx.type === "quiz") return quiz(root, data, ctx);
       if (ctx.type === "flashcards") return flashcards(root, data, ctx);
       return lesson(root, data, ctx);
