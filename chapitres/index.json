@@ -3,58 +3,68 @@
   "chapters": [
     {
       "folder": "01 - Summer Review",
+      "icon": "sun",
       "files": [
         {
           "name": "flashcards-holiday-words.json",
           "type": "flashcards",
-          "title": "Holiday vocabulary"
+          "title": "Holiday vocabulary",
+          "description": "Le vocabulaire des vacances, recto anglais / verso français."
         },
         {
           "name": "lecon-past-simple.json",
           "type": "lesson",
-          "title": "Le prétérit (past simple)"
+          "title": "Le prétérit (past simple)",
+          "description": "Comment raconter ce que tu as fait cet été."
         },
         {
           "name": "quiz-past-simple.json",
           "type": "quiz",
-          "title": "Past simple : my summer"
+          "title": "Past simple : my summer",
+          "description": "Révise le prétérit avec tes souvenirs de vacances."
         }
       ]
     },
     {
       "folder": "02 - What are you like",
       "title": "What are you like?",
-      "icon": "🙂",
+      "icon": "smile",
       "files": [
         {
           "name": "flashcards-adjectives.json",
           "type": "flashcards",
-          "title": "Adjectives of personality"
+          "title": "Adjectives of personality",
+          "description": "Les adjectifs pour décrire le caractère de quelqu'un."
         },
         {
           "name": "lecon-describing-people.md",
           "type": "lesson",
-          "title": "Describing people"
+          "title": "Describing people",
+          "description": "Pour décrire quelqu'un en anglais, on distingue l'apparence et la personnalité."
         },
         {
           "name": "quiz-personality.json",
           "type": "quiz",
-          "title": "Personality adjectives"
+          "title": "Personality adjectives",
+          "description": "Décris la personnalité de quelqu'un."
         }
       ]
     },
     {
       "folder": "03 - Agree and contradict",
+      "icon": "message-text",
       "files": [
         {
           "name": "lecon-so-neither.json",
           "type": "lesson",
-          "title": "So do I, neither do I"
+          "title": "So do I, neither do I",
+          "description": "Réagir à ce que dit quelqu'un."
         },
         {
           "name": "quiz-agree-disagree.json",
           "type": "quiz",
-          "title": "So do I / Neither do I"
+          "title": "So do I / Neither do I",
+          "description": "Être d'accord ou contredire avec les bons auxiliaires."
         }
       ]
     }

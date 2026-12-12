@@ -23,7 +23,7 @@
       let m;
       if (!line.trim()) { flush(); continue; }
       if ((m = line.match(/^(#{1,3})\s+(.*)$/))) { flush(); out.push(`<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`); continue; }
-      if ((m = line.match(/^>\s?(.*)$/))) { flush(); out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+      if ((m = line.match(/^>\s?(.*)$/))) { flush(); out.push(`<blockquote>${Icon("lightbulb")}<span>${inline(m[1])}</span></blockquote>`); continue; }
       if ((m = line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)$/))) {
         if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; }
         const tag = m[1] ? "ol" : "ul";
@@ -48,7 +48,7 @@
 
   function topBar(ctx, extra = "") {
     return `<div class="activity-top">
-      <button class="back" data-back aria-label="Retour au dossier" title="Retour">←</button>
+      <button class="icon-btn" data-back aria-label="Retour au dossier" title="Retour">${Icon("arrow-left")}</button>
       ${extra}
     </div>`;
   }
@@ -67,7 +67,7 @@
     let i = 0, correct = 0, streak = 0, locked = false;
     root.innerHTML = `<div class="activity">
       ${topBar(ctx, `<div class="progress" role="progressbar" aria-label="Progression"><div class="progress-bar"></div></div>
-      <div class="streak" title="Bonnes réponses d'affilée">🔥 <span data-streak>0</span></div>`)}
+      <div class="streak" title="Bonnes réponses d'affilée">${Icon("fire")}<span data-streak>0</span></div>`)}
       <div data-stage></div>
     </div>`;
     wireBack(root, ctx);
@@ -75,13 +75,13 @@
     const bar = root.querySelector(".progress-bar");
     const streakEl = root.querySelector("[data-streak]");
 
-    if (!qs.length) { stage.innerHTML = `<div class="card empty">Ce quiz ne contient pas encore de question.</div>`; return; }
+    if (!qs.length) { stage.innerHTML = `<div class="card empty">${Icon("checkbox-on")}Ce quiz ne contient pas encore de question.</div>`; return; }
 
     function show() {
       locked = false;
       const q = qs[i];
       const card = h(`<div class="card">
-        <div class="muted">Question ${i + 1} / ${qs.length}</div>
+        <div class="q-count">Question ${i + 1} / ${qs.length}</div>
         <div class="question">${inline(q.q)}</div>
         <div class="choices">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="key">${k + 1}</span><span>${inline(c)}</span></button>`).join("")}</div>
         <div class="feedback" aria-live="polite"></div>
@@ -106,11 +106,11 @@
         btns[k].classList.add("correct");
         Fx.good(btns[k]);
         fb.className = "feedback ok";
-        fb.innerHTML = "✅ Bravo ! " + (q.explain ? inline(q.explain) : "");
+        fb.innerHTML = Icon("check") + "<div><strong>Bravo !</strong> " + (q.explain ? inline(q.explain) : "") + "</div>";
         const S = Store.REWARDS;
         if (streak % S.streakSize === 0) {
           Store.add(S.streakBolts, S.streakGlasses);
-          Fx.toast(`🔥 Série parfaite ! +${S.streakBolts} ⚡ et +${S.streakGlasses} 👓`);
+          Fx.toast(`Série parfaite ! +${S.streakBolts} éclairs et +${S.streakGlasses} lunette`, "fire");
           Fx.reward(btns[k], S.streakBolts, S.streakGlasses);
         }
       } else {
@@ -119,7 +119,7 @@
         if (btns[q.answer]) btns[q.answer].classList.add("correct");
         Fx.bad(btns[k]);
         fb.className = "feedback ko";
-        fb.innerHTML = `❌ La bonne réponse était : <strong>${inline(q.choices[q.answer])}</strong>. ` + (q.explain ? inline(q.explain) : "");
+        fb.innerHTML = Icon("close") + `<div>La bonne réponse était : <strong>${inline(q.choices[q.answer])}</strong>. ` + (q.explain ? inline(q.explain) : "") + "</div>";
       }
       streakEl.textContent = streak;
       Fx.pop(streakEl.parentElement);
@@ -138,20 +138,22 @@
     async function end() {
       const score20 = Math.round((correct / qs.length) * 40) / 2; // note sur 20, au demi-point
       const gains = await finish(ctx, "quiz", null, score20);
-      const msg = score20 >= 20 ? "Parfait, rien à redire ! 🏆" : score20 >= 18 ? "Excellent travail ! 👏" : score20 >= 14 ? "Très bien, continue comme ça ! 💪" : score20 >= 10 ? "C'est un bon début, refais-le pour progresser ! 🙂" : "Courage, relis la leçon et réessaie ! 📘";
+      const msg = score20 >= 20 ? "Parfait, rien à redire !" : score20 >= 18 ? "Excellent travail !" : score20 >= 14 ? "Très bien, continue comme ça !" : score20 >= 10 ? "C'est un bon début, refais-le pour progresser !" : "Courage, relis la leçon et réessaie !";
+      const icon = score20 >= 18 ? "trophy" : score20 >= 14 ? "star" : score20 >= 10 ? "thumbs-up" : "book-open";
       const card = h(`<div class="card result">
+        <div class="result-icon">${Icon(icon)}</div>
         <div class="muted">${esc(ctx.title)}</div>
-        <div class="score">${String(score20).replace(".", ",")}<small>/20</small></div>
+        <div class="score">${String(score20).replace(".", ",")}<small> /20</small></div>
         <div>${correct} bonne${correct > 1 ? "s" : ""} réponse${correct > 1 ? "s" : ""} sur ${qs.length}</div>
-        <p><strong>${msg}</strong></p>
+        <p class="msg">${msg}</p>
         <div class="gains">
-          <span class="gain">+${gains.bolts} ⚡</span>
-          ${gains.glasses ? `<span class="gain">+${gains.glasses} 👓</span>` : ""}
+          <span class="gain bolt">${Icon("zap")} +${gains.bolts}</span>
+          ${gains.glasses ? `<span class="gain glasses">${Icon("sunglasses")} +${gains.glasses}</span>` : ""}
         </div>
         ${!gains.glasses && score20 >= 18 ? `<p class="muted">Tu as déjà gagné les lunettes de ce quiz.</p>` : ""}
-        <div class="btn-row" style="justify-content:center">
-          <button class="btn secondary" data-again>↻ Recommencer</button>
-          <button class="btn" data-done>Retour au dossier</button>
+        <div class="btn-row center">
+          <button class="btn secondary" data-again>${Icon("reload")} Recommencer</button>
+          <button class="btn" data-done>${Icon("folder")} Retour au dossier</button>
         </div>
       </div>`);
       stage.replaceChildren(card);
@@ -177,34 +179,34 @@
     root.innerHTML = `<div class="activity">
       ${topBar(ctx, `<div class="progress"><div class="progress-bar"></div></div>`)}
       <h1>${esc(ctx.title)}</h1>
-      <p class="muted">Clique sur la carte (ou appuie sur Espace) pour la retourner.</p>
+      <p class="muted">Clique sur la carte (ou appuie sur Espace) pour la retourner. Flèches gauche / droite pour changer de carte.</p>
       <div data-stage></div>
     </div>`;
     wireBack(root, ctx);
     const stage = root.querySelector("[data-stage]");
     const bar = root.querySelector(".progress-bar");
-    if (!cards.length) { stage.innerHTML = `<div class="card empty">Ce paquet ne contient pas encore de carte.</div>`; return; }
+    if (!cards.length) { stage.innerHTML = `<div class="card empty">${Icon("card-text")}Ce paquet ne contient pas encore de carte.</div>`; return; }
 
     stage.innerHTML = `
       <div class="flash-stage"><div class="flashcard" tabindex="0" role="button" aria-label="Retourner la carte">
         <div class="flash-face flash-front"></div><div class="flash-face flash-back"></div>
       </div></div>
       <div class="flash-nav">
-        <button class="btn secondary small" data-prev aria-label="Carte précédente">←</button>
+        <button class="icon-btn" data-prev aria-label="Carte précédente">${Icon("arrow-left")}</button>
         <span class="flash-count"></span>
-        <button class="btn secondary small" data-next aria-label="Carte suivante">→</button>
+        <button class="icon-btn" data-next aria-label="Carte suivante">${Icon("arrow-right")}</button>
       </div>
-      <div class="btn-row" style="justify-content:center">
-        <button class="btn secondary" data-shuffle>🔀 Mélanger</button>
-        <button class="btn" data-finish disabled>J'ai tout révisé ✓</button>
+      <div class="btn-row center">
+        <button class="btn secondary" data-shuffle>${Icon("shuffle")} Mélanger</button>
+        <button class="btn success" data-finish disabled>${Icon("check")} J'ai tout révisé</button>
       </div>`;
     const card = stage.querySelector(".flashcard");
     const front = stage.querySelector(".flash-front"), backEl = stage.querySelector(".flash-back");
     const finishBtn = stage.querySelector("[data-finish]");
 
     function render() {
-      front.innerHTML = inline(cards[i].front) + "<small>Recto</small>";
-      backEl.innerHTML = inline(cards[i].back) + "<small>Verso</small>";
+      front.innerHTML = "<small>Recto</small>" + inline(cards[i].front) + `<span class="hint">${Icon("refresh")} Clique pour retourner</span>`;
+      backEl.innerHTML = "<small>Verso</small>" + inline(cards[i].back);
       stage.querySelector(".flash-count").textContent = `${i + 1} / ${cards.length}`;
     }
     async function flip() {
@@ -241,7 +243,7 @@
     };
     finishBtn.onclick = async () => {
       const gains = await finish(ctx, "flashcards");
-      Fx.toast(`Bravo, paquet révisé ! +${gains.bolts} ⚡`);
+      Fx.toast(`Bravo, paquet révisé ! +${gains.bolts} éclairs`, "zap");
       finishBtn.disabled = true;
       await Fx.reward(finishBtn, gains.bolts, gains.glasses);
     };
@@ -264,8 +266,8 @@
         ${s.title ? `<h2>${inline(s.title)}</h2>` : ""}
         ${s.text ? `<p>${inline(s.text)}</p>` : ""}
         ${s.list ? `<ul>${s.list.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : ""}
-        ${s.examples ? `<ul class="examples">${s.examples.map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : ""}
-        ${s.tip ? `<p class="tip">💡 ${inline(s.tip)}</p>` : ""}
+        ${s.examples ? `<ul class="examples">${s.examples.map(x => `<li>${Icon("message-text")}<span>${inline(x)}</span></li>`).join("")}</ul>` : ""}
+        ${s.tip ? `<p class="tip">${Icon("lightbulb")}<span>${inline(s.tip)}</span></p>` : ""}
       </section>`).join("");
       body = `<div class="card lesson">
         <h1>${esc(data.title || ctx.title)}</h1>
@@ -273,10 +275,10 @@
         ${secs || (data.text ? `<p>${inline(data.text)}</p>` : "")}
       </div>`;
     }
-    const label = ctx.type === "lesson" ? "J'ai terminé la leçon ✓" : "J'ai terminé ✓";
-    root.innerHTML = `<div class="activity">${topBar(ctx, `<strong class="grow">${Content.TYPES[ctx.type].icon} ${esc(ctx.title)}</strong>`)}
+    const label = Icon("check") + (ctx.type === "lesson" ? " J'ai terminé la leçon" : " J'ai terminé");
+    root.innerHTML = `<div class="activity">${topBar(ctx, `<div class="grow activity-title"><span class="type-tile t-${ctx.type}">${Icon(Content.TYPES[ctx.type].icon)}</span>${esc(ctx.title)}</div>`)}
       ${body}
-      <div class="btn-row" style="justify-content:center"><button class="btn" data-finish>${label}</button></div>
+      <div class="btn-row center"><button class="btn" data-finish>${label}</button></div>
     </div>`;
     wireBack(root, ctx);
     root.querySelectorAll("section, .lesson > h1, .lesson > p, .lesson > ul, .lesson > h2").forEach(el => (el.style.opacity = 0));
@@ -285,8 +287,8 @@
     btn.onclick = async () => {
       btn.disabled = true;
       const gains = await finish(ctx, ctx.type);
-      btn.textContent = "Terminé ✓";
-      Fx.toast(`Bien joué ! +${gains.bolts} ⚡`);
+      btn.innerHTML = Icon("check") + " Terminé";
+      Fx.toast(`Bien joué ! +${gains.bolts} éclairs`, "zap");
       await Fx.reward(btn, gains.bolts, gains.glasses);
       setTimeout(ctx.back, 600);
     };

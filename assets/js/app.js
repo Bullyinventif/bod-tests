@@ -1,10 +1,20 @@
-/* Bod'Tests : navigation entre les pages (#/accueil, #/studio, #/importer, #/compte). */
+/* Bod'Tests : navigation entre les pages et thème clair / sombre.
+   Adresses : #/accueil, #/dossier/<chapitre>, #/c/<chapitre>/<fichier>, #/studio, #/importer, #/compte */
 (function () {
   const app = document.getElementById("app");
   const dec = s => { try { return decodeURIComponent(s); } catch { return s; } };
-  let current = "";
   let first = true;
-  let homeCtl = null; // permet d'ouvrir un autre dossier sans recharger l'accueil
+
+  // Icônes statiques de la page (barre latérale, barre du haut).
+  document.querySelectorAll("[data-icon]").forEach(el => (el.innerHTML = Icon(el.dataset.icon)));
+
+  // Thème clair / sombre, mémorisé dans le navigateur.
+  document.querySelectorAll("[data-theme-switch]").forEach(btn => (btn.onclick = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("bodtests.theme", next); } catch {}
+    Fx.elastic(btn);
+  }));
 
   Fx.syncCounters(Store.get());
   Store.onChange(s => Fx.syncCounters(s));
@@ -16,17 +26,16 @@
 
   async function route() {
     const { page, args } = parse();
-    // Sur l'accueil, ouvrir un autre dossier ne recharge pas toute la page.
-    const key = page + "/" + args.join("/");
-    if (key === current) return;
-    const stayHome = page === "accueil" && current.startsWith("accueil/") && homeCtl;
-    current = key;
-    if (stayHome) { homeCtl.open(args[0]); return; }
-    homeCtl = null;
+    // Anciennes adresses « #/accueil/<chapitre> » : on redirige vers la page du dossier.
+    if (page === "accueil" && args[0]) { location.replace("#/dossier/" + encodeURIComponent(args[0])); return; }
     Players.stop();
 
-    const nav = { accueil: "accueil", c: "accueil", studio: "studio", s: "studio", importer: "importer", compte: "compte" }[page] || "accueil";
-    document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.page === nav));
+    const nav = { accueil: "accueil", dossier: "accueil", c: "accueil", studio: "studio", s: "studio", importer: "importer", compte: "compte" }[page] || "accueil";
+    document.querySelectorAll(".nav a").forEach(a => {
+      const on = a.dataset.page === nav;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
 
     if (!first) await Fx.pageOut(app);
     first = false;
@@ -37,12 +46,13 @@
     document.title = (titles[nav] ? titles[nav] + " · " : "") + "Bod'Tests";
 
     switch (page) {
+      case "dossier": Pages.folder(app, args[0]); break;
       case "c": Pages.activity(app, args[0], args[1]); break;
       case "s": Pages.studioActivity(app, args[0]); break;
       case "studio": args[0] ? Pages.studio(app, args[0]) : Pages.studioList(app); break;
       case "importer": Pages.importer(app); break;
       case "compte": Pages.account(app); break;
-      default: Pages.home(app, args[0]).then(ctl => { if (current.startsWith("accueil/")) homeCtl = ctl; });
+      default: Pages.home(app);
     }
     Fx.pageIn(app);
     app.focus({ preventScroll: true });

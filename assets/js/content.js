@@ -9,9 +9,9 @@
   const BASE = "chapitres/";
   const EXT = /\.(json|md|html?|pdf)$/i;
   const TYPES = {
-    quiz: { icon: "📝", label: "Quiz" },
-    flashcards: { icon: "🃏", label: "Flashcards" },
-    lesson: { icon: "📘", label: "Leçon" }
+    quiz: { icon: "checkbox-on", label: "Quiz" },
+    flashcards: { icon: "card-text", label: "Flashcards" },
+    lesson: { icon: "book-open", label: "Leçon" }
   };
 
   // Dans un dossier : d'abord les leçons, puis les flashcards, puis les quiz.
@@ -110,7 +110,8 @@
                 path: path(c.folder, f.name),
                 key: "c:" + c.folder + "/" + f.name,
                 type: /\.md$/i.test(f.name) ? "lesson" : TYPES[mf.type] ? mf.type : guessType(f.name),
-                title: mf.title || titleFromName(f.name)
+                title: mf.title || titleFromName(f.name),
+                description: mf.description || ""
               };
             }).sort((a, b) => ORDER[a.type] - ORDER[b.type] || sortFr(a.name, b.name))
           });

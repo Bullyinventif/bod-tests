@@ -1,4 +1,4 @@
-# 👓 Guide du professeur : ajouter du contenu sur Bod'Tests
+# Guide du professeur : ajouter du contenu sur Bod'Tests
 
 Bonne nouvelle : **il n'y a rien à configurer et rien à installer.**
 Un dossier = un chapitre. Un fichier = un quiz, des flashcards ou une leçon.
@@ -23,20 +23,23 @@ chapitres/04 - My new chapter/quiz-vocabulary.json
 Le `/` crée le dossier automatiquement. Collez le contenu, puis **Commit changes**.
 
 - Le numéro au début (`04 - `) sert seulement à **ranger les chapitres dans l'ordre**. Il n'est pas affiché.
-- Pour un titre avec un caractère spécial (comme `?`, interdit dans les noms de dossiers sous Windows),
-  ajoutez dans le dossier un petit fichier `_dossier.json` :
+- Pour un titre avec un caractère spécial (comme `?`, interdit dans les noms de dossiers sous Windows)
+  ou pour choisir une petite icône, ajoutez dans le dossier un fichier `_dossier.json` :
   ```json
-  { "titre": "What are you like?", "icone": "🙂" }
+  { "titre": "What are you like?", "icone": "smile" }
   ```
+  Icônes disponibles : `sun`, `smile`, `message-text`, `book-open`, `star`, `heart`, `music`, `globe`, `trophy`,
+  `lightbulb`, `flag`, `clock`, `teach`, `gift`, `crown`, `fire`, `sparkles`, `notebook`… (style pixel,
+  bibliothèque [Pixelarticons](https://pixelarticons.com)). Sans icône, le dossier s'affiche simplement.
 
 ## 3. Les types de fichiers acceptés
 
 | Fichier | S'affiche comme |
 |---|---|
-| `.json` avec `"type": "quiz"` | 📝 Quiz animé, avec note sur 20 |
-| `.json` avec `"type": "flashcards"` | 🃏 Cartes qui se retournent |
-| `.json` avec `"type": "lesson"` | 📘 Leçon mise en page |
-| `.md` (Markdown) | 📘 Leçon |
+| `.json` avec `"type": "quiz"` | Quiz animé, avec note sur 20 |
+| `.json` avec `"type": "flashcards"` | Cartes qui se retournent |
+| `.json` avec `"type": "lesson"` | Leçon mise en page |
+| `.md` (Markdown) | Leçon |
 | `.html` ou `.pdf` | Affiché tel quel. Le type est deviné grâce au nom : `quiz-…`, `flashcards-…`, sinon leçon |
 
 Astuce : commencez le nom du fichier par `quiz-`, `flashcards-` ou `lecon-`, c'est plus clair pour tout le monde.
@@ -62,8 +65,8 @@ Enregistrez la réponse dans un fichier `.json` (par exemple `quiz-irregular-ver
 
 ## 5. Les récompenses des élèves
 
-- ⚡ **Éclairs** : à chaque activité terminée (quiz : 10, leçon : 5, flashcards : 5).
-- ⚡ + 👓 **Série parfaite** : 5 bonnes réponses d'affilée = +5 ⚡ et +1 👓.
-- 👓 **Lunettes** : 1 pour un quiz réussi à 18/20 ou plus, 1 de plus pour 20/20 (au maximum 2 par quiz).
+- **Éclairs** : à chaque activité terminée (quiz : 10, leçon : 5, flashcards : 5).
+- **Série parfaite** : 5 bonnes réponses d'affilée = +5 éclairs et +1 lunette.
+- **Lunettes** : 1 pour un quiz réussi à 18/20 ou plus, 1 de plus pour 20/20 (au maximum 2 par quiz).
 
 La progression reste dans le navigateur de l'élève : **vous ne voyez pas les résultats**, et aucune donnée n'est envoyée.

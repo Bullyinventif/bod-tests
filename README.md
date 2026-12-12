@@ -1,12 +1,14 @@
-# 👓 Bod'Tests · bêta 0.1
+# Bod'Tests · bêta 0.1
 
 Le site qui regroupe les **quiz**, **leçons** et **flashcards** d'anglais de M. Bodin.
 Simple, sobre, bleu marine et blanc. Pas de compte, pas de serveur : la progression reste dans le navigateur de l'élève.
 
-- **Accueil** : la grille des chapitres. Un clic ouvre le dossier et ses fichiers (📝 Quiz, 🃏 Flashcards, 📘 Leçon).
+- **Accueil** : tous les chapitres en grands dossiers, avec la progression et un bouton « Continuer ».
+- **Dossier** : un clic ouvre le chapitre sur sa propre page, avec ses leçons, flashcards et quiz (et un filtre par type).
 - **Studio** : l'élève crée ses propres quiz et flashcards.
 - **Importer** : il range ses créations dans le dossier « Importés » (ou importe un fichier reçu d'un ami).
-- **Compte** : pseudo, éclairs ⚡, lunettes 👓, activités terminées, réinitialisation.
+- **Compte** : pseudo, éclairs, lunettes, activités terminées, réinitialisation.
+- Navigation dans une barre latérale à gauche (en bas sur mobile), **thème clair / sombre**.
 
 👉 **Vous êtes le professeur ?** Lisez le [Guide du professeur](GUIDE-PROF.md).
 
@@ -52,6 +54,8 @@ chapitres/              un dossier = un chapitre (+ index.json, généré automa
 scripts/build-manifest.mjs   génère chapitres/index.json
 ```
 
+Icônes : [Pixelarticons](https://pixelarticons.com) (style pixel, licence MIT, voir `assets/icons/`).
+Polices : Nunito et Pixelify Sans (Google Fonts, licence OFL).
 Animations : [anime.js 3.2.2](https://cdnjs.com/libraries/animejs/3.2.2) chargé depuis cdnjs.
 Si l'élève a activé « réduire les animations » sur son appareil, le site reste immobile et fonctionne pareil.
 

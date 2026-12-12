@@ -60,18 +60,16 @@
     syncCounters(state, force) {
       if (hold && !force) return;
       shown.bolts = state.bolts; shown.glasses = state.glasses;
-      document.getElementById("bolts").textContent = state.bolts;
-      document.getElementById("glasses").textContent = state.glasses;
+      setText("bolts", state.bolts);
+      setText("glasses", state.glasses);
     },
     countUp(kind, to) {
-      const el = document.getElementById(kind);
       const from = shown[kind] ?? 0;
       shown[kind] = to;
-      const counter = el.closest(".counter");
-      if (!ok()) { el.textContent = to; return Promise.resolve(); }
+      if (!ok()) { setText(kind, to); return Promise.resolve(); }
       const obj = { v: from };
-      A({ targets: counter, scale: [1, 1.25, 1], duration: 500, easing: "easeOutElastic(1, .5)" });
-      return A({ targets: obj, v: to, round: 1, duration: 700, easing: "easeOutCubic", update: () => { el.textContent = obj.v; } });
+      A({ targets: document.querySelectorAll(`[data-target="${kind}"]`), scale: [1, 1.18, 1], duration: 600, easing: "easeOutElastic(1, .5)" });
+      return A({ targets: obj, v: to, round: 1, duration: 700, easing: "easeOutCubic", update: () => setText(kind, obj.v) });
     },
 
     /* Récompense : les ⚡ et 👓 explosent depuis "from", puis filent vers le compteur,
@@ -82,15 +80,15 @@
       const target = { bolts: Store.get().bolts, glasses: Store.get().glasses };
       // Le compteur affiche encore l'ancienne valeur jusqu'à l'arrivée des icônes.
       if (ok()) {
-        if (bolts) { shown.bolts = Math.min(shown.bolts ?? 0, target.bolts - bolts); document.getElementById("bolts").textContent = shown.bolts; }
-        if (glasses) { shown.glasses = Math.min(shown.glasses ?? 0, target.glasses - glasses); document.getElementById("glasses").textContent = shown.glasses; }
+        if (bolts) { shown.bolts = Math.min(shown.bolts ?? 0, target.bolts - bolts); setText("bolts", shown.bolts); }
+        if (glasses) { shown.glasses = Math.min(shown.glasses ?? 0, target.glasses - glasses); setText("glasses", shown.glasses); }
       }
       try {
         const r = (from && from.getBoundingClientRect) ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const jobs = [];
-        if (bolts) jobs.push(burst("⚡", Math.min(bolts, 10), cx, cy, "counter-bolts").then(() => Fx.countUp("bolts", target.bolts)));
-        if (glasses) jobs.push(burst("👓", Math.min(glasses * 2, 6), cx, cy, "counter-glasses", 120).then(() => Fx.countUp("glasses", target.glasses)));
+        if (bolts) jobs.push(burst("bolts", Math.min(bolts, 10), cx, cy).then(() => Fx.countUp("bolts", target.bolts)));
+        if (glasses) jobs.push(burst("glasses", Math.min(glasses * 2, 6), cx, cy, 120).then(() => Fx.countUp("glasses", target.glasses)));
         await Promise.all(jobs);
       } finally {
         hold--;
@@ -98,9 +96,10 @@
       }
     },
 
-    toast(text) {
+    toast(text, icon) {
       const t = document.getElementById("toast");
-      t.textContent = text;
+      t.innerHTML = (icon ? Icon(icon) : "") + "<span></span>";
+      t.lastChild.textContent = text;
       if (!ok()) { t.style.opacity = 1; t.style.transform = "translateX(-50%)"; setTimeout(() => (t.style.opacity = 0), 2400); return; }
       anime.remove(t);
       anime.timeline({ targets: t })
@@ -109,14 +108,27 @@
     }
   };
 
-  function burst(icon, n, cx, cy, counterId, delay = 0) {
+  function setText(kind, v) {
+    document.querySelectorAll(`[data-count="${kind}"]`).forEach(el => (el.textContent = v));
+  }
+  // Le compteur visible (barre latérale sur ordinateur, barre du haut sur mobile).
+  function visibleTarget(kind) {
+    for (const el of document.querySelectorAll(`[data-target="${kind}"]`)) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) return r;
+    }
+    return { left: innerWidth - 60, top: 20, width: 0, height: 0 };
+  }
+
+  function burst(kind, n, cx, cy, delay = 0) {
     const layer = document.getElementById("fx-layer");
-    const dest = document.getElementById(counterId).getBoundingClientRect();
+    const dest = visibleTarget(kind);
     const dx = dest.left + dest.width / 2 - cx, dy = dest.top + dest.height / 2 - cy;
+    const icon = kind === "bolt" || kind === "bolts" ? "zap" : "sunglasses";
     if (!ok()) return Promise.resolve();
     const parts = Array.from({ length: n }, () => {
       const s = document.createElement("span");
-      s.className = "fx"; s.textContent = icon;
+      s.className = "fx " + (icon === "zap" ? "bolt" : "glasses"); s.innerHTML = Icon(icon);
       s.style.left = cx - 14 + "px"; s.style.top = cy - 14 + "px";
       layer.appendChild(s);
       return s;

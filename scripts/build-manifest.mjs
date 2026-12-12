@@ -34,6 +34,7 @@ for (const folder of readdirSync(DIR).sort((a, b) => a.localeCompare(b, "fr", { 
         const data = JSON.parse(readFileSync(join(full, file), "utf8"));
         if (data.type) entry.type = data.type;
         if (data.title) entry.title = data.title;
+        if (data.description) entry.description = String(data.description).slice(0, 160);
       } catch (e) {
         console.warn(`⚠️  ${folder}/${file} n'est pas un JSON valide : ${e.message}`);
       }
@@ -41,6 +42,8 @@ for (const folder of readdirSync(DIR).sort((a, b) => a.localeCompare(b, "fr", { 
       entry.type = "lesson";
       const first = readFileSync(join(full, file), "utf8").match(/^#\s+(.+)$/m);
       if (first) entry.title = first[1].trim();
+      const para = readFileSync(join(full, file), "utf8").split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^[#>\-*]/.test(x));
+      if (para) entry.description = para.replace(/[*_`]/g, "").slice(0, 160);
     }
     files.push(entry);
   }
