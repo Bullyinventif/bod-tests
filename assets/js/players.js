@@ -253,44 +253,58 @@
 
   /* ===================== LEÇON ===================== */
   /* ===================== PAGE HTML / PDF ===================== */
-  // La page du prof s'affiche dans le site. Les éclairs arrivent tout seuls au retour,
-  // une seule fois par fichier, si l'élève est resté au moins quelques secondes.
-  const MIN_SECONDS = 10;
+  // La page du prof s'affiche dans le site (isolée). « Expand » l'agrandit par-dessus le site,
+  // fond flouté ; « New tab » l'ouvre à part si elle ne s'affiche pas bien.
+  // Les éclairs arrivent dès l'ouverture, une seule fois par fichier.
+  const HINT_KEY = "bodtests.pageHint";
   let onLeave = null;
   function page(root, data, ctx) {
     const isPdf = /\.pdf($|[?&])/i.test(data.url) || /\.pdf$/i.test(ctx.key);
-    const already = Store.isDone(ctx.key);
     const T = Content.TYPES[ctx.type] || Content.TYPES.lesson;
+    let firstTime = false;
+    try { firstTime = !localStorage.getItem(HINT_KEY); localStorage.setItem(HINT_KEY, "1"); } catch {}
     root.innerHTML = `<div class="activity page-activity">${topBar(ctx, `<div class="grow activity-title"><span class="type-tile t-${ctx.type}">${Icon(T.icon)}</span>${esc(ctx.title)}</div>
-        <a class="btn secondary small" href="${esc(data.url)}" target="_blank" rel="noopener">${Icon("external-link") || ""}<span>Full screen</span></a>`)}
-      <iframe class="frame frame-tall" src="${esc(data.url)}" title="${esc(ctx.title)}" ${isPdf ? "" : `sandbox="allow-scripts allow-forms allow-popups allow-modals"`}></iframe>
-      <p class="hint-line">${Icon("zap")} ${already ? "You already got your bolts for this page." : `Your +${Store.REWARDS.bolts[ctx.type] || 5} bolts arrive when you come back from this page.`}</p>
+        <button class="btn secondary small" data-expand>${Icon("scale")}<span>Expand</span></button>
+        <a class="btn secondary small" href="${esc(data.url)}" target="_blank" rel="noopener">${Icon("external-link")}<span>New tab</span></a>`)}
+      ${firstTime ? `<p class="page-hint" data-hint>${Icon("info-box")}<span>Page not showing properly? Click <b>New tab</b> to open it in another browser tab.</span><button class="icon-btn small" data-hint-close aria-label="Close">${Icon("close")}</button></p>` : ""}
+      <div class="page-frame" data-frame>
+        <div class="page-frame-bar">
+          <span class="grow">${esc(ctx.title)}</span>
+          <a class="btn secondary small" href="${esc(data.url)}" target="_blank" rel="noopener">${Icon("external-link")}<span>New tab</span></a>
+          <button class="btn small" data-shrink>${Icon("close")}<span>Close</span></button>
+        </div>
+        <iframe class="frame frame-tall" src="${esc(data.url)}" title="${esc(ctx.title)}" allow="fullscreen" ${isPdf ? "" : `sandbox="allow-scripts allow-forms allow-popups allow-modals"`}></iframe>
+      </div>
     </div>`;
     wireBack(root, ctx);
-    if (already) return;
-    const start = Date.now();
-    let away = 0, hiddenAt = 0;
-    // Si l'élève ouvre la page en plein écran (nouvel onglet), ce temps compte aussi.
-    const vis = () => {
-      if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt) { away += Date.now() - hiddenAt; hiddenAt = 0; give(); }
+    const frame = root.querySelector("[data-frame]");
+    const expand = on => {
+      // Un parent animé (transform) empêcherait la page de couvrir tout l'écran : on l'annule.
+      for (let el = frame.parentElement; el && el !== document.body; el = el.parentElement) {
+        if (on) { el.dataset.prevTransform = el.style.transform || ""; el.style.transform = "none"; }
+        else if ("prevTransform" in el.dataset) { el.style.transform = el.dataset.prevTransform; delete el.dataset.prevTransform; }
+      }
+      frame.classList.toggle("expanded", on);
+      document.body.classList.toggle("page-expanded", on);
     };
-    document.addEventListener("visibilitychange", vis);
-    function give() {
-      const seconds = (Date.now() - start) / 1000;
-      if (seconds < MIN_SECONDS || Store.isDone(ctx.key)) return false;
+    root.querySelector("[data-expand]").onclick = () => expand(true);
+    root.querySelector("[data-shrink]").onclick = () => expand(false);
+    const esc_ = e => { if (e.key === "Escape") expand(false); };
+    document.addEventListener("keydown", esc_);
+    const hint = root.querySelector("[data-hint]");
+    if (hint) hint.querySelector("[data-hint-close]").onclick = () => hint.remove();
+    onLeave = () => { document.removeEventListener("keydown", esc_); document.body.classList.remove("page-expanded"); };
+
+    if (!Store.isDone(ctx.key)) {
       const gains = Store.complete(ctx.key, { type: ctx.type, title: ctx.title });
       setTimeout(() => {
-        Fx.toast(`Welcome back! +${gains.bolts} bolts`, "zap");
-        Fx.reward(document.querySelector("#app .page-head, #app h1") || null, gains.bolts, gains.glasses);
-      }, 450);
-      const hint = root.querySelector(".page-activity .hint-line");
-      if (hint) hint.innerHTML = `${Icon("zap")} Bolts collected!`;
-      return true;
+        Fx.toast(`+${gains.bolts} bolts!`, "zap");
+        Fx.reward(root.querySelector(".activity-title"), gains.bolts, gains.glasses);
+      }, 500);
     }
-    onLeave = () => { document.removeEventListener("visibilitychange", vis); give(); };
   }
 
+  /* ===================== LEÇON ===================== */
   /* ===================== LEÇON ===================== */
   function lesson(root, data, ctx) {
     let body = "";

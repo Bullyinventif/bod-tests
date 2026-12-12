@@ -14,7 +14,8 @@ const FS_BUTTON = `
 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg>
 <span>Full screen</span></button></div>
 <script>(function(){var w=document.getElementById("bodtests-fs"),b=w.querySelector("button"),t=b.querySelector("span");
-if(!document.documentElement.requestFullscreen){w.remove();return;}
+var inFrame=true;try{inFrame=window.self!==window.top;}catch(e){}
+if(inFrame||!document.documentElement.requestFullscreen){w.remove();return;}
 b.onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){});};
 document.addEventListener("fullscreenchange",function(){t.textContent=document.fullscreenElement?"Exit full screen":"Full screen";});})();</script>
 `;

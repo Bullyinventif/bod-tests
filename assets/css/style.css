@@ -511,6 +511,22 @@ textarea.input { resize: vertical; font-family: ui-monospace, "SFMono-Regular", 
 .card h2 .px { color: var(--accent); }
 
 /* Page HTML du prof affichée dans le site */
-.page-activity .activity-top .btn { margin-left: auto; }
-.frame-tall { height: calc(100vh - 220px); min-height: 480px; }
+.page-activity .activity-top { flex-wrap: wrap; }
+.page-activity .activity-top .btn { flex: none; }
+.page-hint { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 18px; border-radius: 16px;
+  background: var(--soft, rgba(19,40,90,.06)); border: 2px solid var(--line); font-weight: 600; }
+.page-hint > span { flex: 1; }
+.page-hint svg { flex: none; }
+.page-frame-bar { display: none; }
+.frame-tall { height: calc(100vh - 220px); min-height: 480px; display: block; }
 @media (max-width: 960px) { .frame-tall { height: calc(100vh - 260px); min-height: 380px; } }
+/* Agrandie : la page passe par-dessus tout le site, le fond est flouté */
+body.page-expanded::after { content: ""; position: fixed; inset: 0; z-index: 900; background: rgba(8, 16, 40, .45);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.page-frame.expanded { position: fixed; inset: 24px; z-index: 1000; display: flex; flex-direction: column;
+  background: var(--card, #fff); border-radius: 22px; box-shadow: 0 24px 80px rgba(0,0,0,.4); overflow: hidden; }
+.page-frame.expanded .page-frame-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 800;
+  border-bottom: 2px solid var(--line); }
+.page-frame.expanded .page-frame-bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-frame.expanded .frame { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; }
+@media (max-width: 960px) { .page-frame.expanded { inset: 8px; } }
