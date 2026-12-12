@@ -1,0 +1,15 @@
+{
+  "name": "bod-tests",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bod'Tests : quiz, leçons et flashcards d'anglais (site statique + espace professeur sur Vercel).",
+  "scripts": {
+    "build": "node scripts/build-site.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

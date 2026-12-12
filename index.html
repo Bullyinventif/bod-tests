@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bod'Tests</title>
+  <meta name="description" content="Mr Bodin's English quizzes, lessons and flashcards.">
+  <meta name="theme-color" content="#14224A">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <!-- Applique le thème (clair/sombre) avant l'affichage, pour éviter un flash. -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("bodtests.theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+
+  <aside class="sidebar" aria-label="Menu">
+    <a class="brand" href="#/accueil" aria-label="Bod'Tests, home">
+      <img class="brand-logo" src="assets/logo.png" alt="Bod'Tests" onerror="this.onerror=null;this.src='assets/logo.svg'">
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#/accueil" data-page="accueil"><span class="nav-icon" data-icon="home"></span><span class="nav-label">Home</span></a>
+      <a href="#/studio" data-page="studio"><span class="nav-icon" data-icon="magic-edit"></span><span class="nav-label">Studio</span></a>
+      <a href="#/importer" data-page="importer"><span class="nav-icon" data-icon="download"></span><span class="nav-label">Import</span></a>
+      <a href="#/compte" data-page="compte"><span class="nav-icon" data-icon="user"></span><span class="nav-label">Account</span></a>
+    </nav>
+
+    <div class="wallet" aria-label="My rewards">
+      <div class="counter" id="counter-bolts" title="Bolts" data-target="bolts">
+        <span class="counter-icon bolt" data-icon="zap"></span>
+        <span class="counter-text"><b class="counter-value" id="bolts" data-count="bolts">0</b><small>bolts</small></span>
+      </div>
+      <div class="counter" id="counter-glasses" title="Glasses" data-target="glasses">
+        <span class="counter-icon glasses" data-icon="sunglasses"></span>
+        <span class="counter-text"><b class="counter-value" id="glasses" data-count="glasses">0</b><small>glasses</small></span>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="theme-toggle" type="button" data-theme-switch aria-label="Switch theme">
+        <span class="theme-opt" data-theme-opt="light"><span data-icon="sun"></span>Light</span>
+        <span class="theme-opt" data-theme-opt="dark"><span data-icon="moon"></span>Dark</span>
+      </button>
+      <a class="teacher-link" href="#/teacher"><span data-icon="teach"></span>Teacher area</a>
+      <div class="version">beta 0.1</div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="mobile-bar">
+      <a class="m-brand" href="#/accueil" aria-label="Bod'Tests, home"><img src="assets/logo.png" alt="Bod'Tests" onerror="this.onerror=null;this.src='assets/logo.svg'"></a>
+      <span class="spacer"></span>
+      <span class="pill bolt" data-target="bolts" title="Bolts"><span data-icon="zap"></span><span data-count="bolts">0</span></span>
+      <span class="pill glasses" data-target="glasses" title="Glasses"><span data-icon="sunglasses"></span><span data-count="glasses">0</span></span>
+      <button class="pill" type="button" data-theme-switch aria-label="Switch theme"><span data-icon="moon" class="if-light"></span><span data-icon="sun" class="if-dark"></span></button>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <footer class="footer">Bod'Tests · Made by <b>Bullyinventif</b> · Your progress stays in your browser. · Icons <a href="https://pixelarticons.com" target="_blank" rel="noopener">Pixelarticons</a> (MIT) · <a href="#/teacher">Teacher area</a></footer>
+  </div>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/normalize.js"></script>
+  <script src="assets/js/content.js"></script>
+  <script src="assets/js/players.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/teacher.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "type": "lesson",
+  "title": "The past simple",
+  "description": "How to talk about what you did this summer.",
+  "sections": [
+    {
+      "title": "What is it for?",
+      "text": "We use the **past simple** for **finished** actions in the past, often with a time marker: *yesterday, last summer, two days ago, in 2019*."
+    },
+    {
+      "title": "Regular verbs",
+      "text": "Add **-ed** to the base verb.",
+      "list": [
+        "play → played",
+        "visit → visited",
+        "stop → stopped (double consonant)",
+        "study → studied (y → ied)"
+      ]
+    },
+    {
+      "title": "Irregular verbs",
+      "text": "They have their own form, to learn by heart.",
+      "list": [
+        "go → went",
+        "see → saw",
+        "have → had",
+        "buy → bought",
+        "eat → ate"
+      ]
+    },
+    {
+      "title": "Negatives and questions",
+      "text": "Use the auxiliary **did**, and the verb goes back to its base form.",
+      "examples": [
+        "I **didn't** go to the beach.",
+        "**Did** you **visit** London?",
+        "Yes, I did. / No, I didn't."
+      ]
+    },
+    {
+      "title": "Remember",
+      "tip": "Only one past marker per sentence: either -ed / the irregular form, or did. Never both!"
+    }
+  ]
+}

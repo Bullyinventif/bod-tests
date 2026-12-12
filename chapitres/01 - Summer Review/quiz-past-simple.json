@@ -1,0 +1,117 @@
+{
+  "type": "quiz",
+  "title": "Past simple : my summer",
+  "description": "Practise the past simple with your holiday memories.",
+  "questions": [
+    {
+      "q": "Last summer, I ___ to Spain with my family.",
+      "choices": [
+        "go",
+        "went",
+        "gone",
+        "goed"
+      ],
+      "answer": 1,
+      "explain": "Go is irregular: go → went → gone."
+    },
+    {
+      "q": "We ___ a lot of photos at the beach.",
+      "choices": [
+        "took",
+        "taked",
+        "take",
+        "taken"
+      ],
+      "answer": 0,
+      "explain": "Take → took → taken."
+    },
+    {
+      "q": "___ you enjoy your holidays?",
+      "choices": [
+        "Do",
+        "Were",
+        "Did",
+        "Was"
+      ],
+      "answer": 2,
+      "explain": "Past simple question: Did + subject + base verb."
+    },
+    {
+      "q": "She ___ (not) like the hotel food.",
+      "choices": [
+        "didn't liked",
+        "doesn't like",
+        "didn't like",
+        "not liked"
+      ],
+      "answer": 2,
+      "explain": "After didn't, the verb stays in its base form."
+    },
+    {
+      "q": "The weather ___ amazing every day.",
+      "choices": [
+        "was",
+        "were",
+        "is",
+        "been"
+      ],
+      "answer": 0,
+      "explain": "The weather is singular: was."
+    },
+    {
+      "q": "My brother ___ his phone in the sea!",
+      "choices": [
+        "drop",
+        "dropped",
+        "droped",
+        "drops"
+      ],
+      "answer": 1,
+      "explain": "Short regular verb: double the consonant → dropped."
+    },
+    {
+      "q": "We ___ at a campsite near the mountains.",
+      "choices": [
+        "stayed",
+        "staied",
+        "stood",
+        "stay"
+      ],
+      "answer": 0,
+      "explain": "Stay → stayed (vowel + y: keep the y)."
+    },
+    {
+      "q": "I ___ a fantastic book on the plane.",
+      "choices": [
+        "readed",
+        "red",
+        "read",
+        "reads"
+      ],
+      "answer": 2,
+      "explain": "Read → read → read (same spelling, different pronunciation)."
+    },
+    {
+      "q": "Where ___ you go last August?",
+      "choices": [
+        "did",
+        "do",
+        "were",
+        "have"
+      ],
+      "answer": 0,
+      "explain": "Last August = finished past → did."
+    },
+    {
+      "q": "They ___ very tired after the long trip.",
+      "choices": [
+        "was",
+        "were",
+        "did",
+        "be"
+      ],
+      "answer": 1,
+      "explain": "They + were."
+    }
+  ]
+}

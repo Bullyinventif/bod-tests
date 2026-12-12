@@ -1,0 +1,72 @@
+{
+  "generated": "auto",
+  "chapters": [
+    {
+      "folder": "01 - Summer Review",
+      "icon": "sun",
+      "files": [
+        {
+          "name": "flashcards-holiday-words.json",
+          "type": "flashcards",
+          "title": "Holiday vocabulary",
+          "description": "Holiday vocabulary: English on the front, French on the back."
+        },
+        {
+          "name": "lesson-past-simple.json",
+          "type": "lesson",
+          "title": "The past simple",
+          "description": "How to talk about what you did this summer."
+        },
+        {
+          "name": "quiz-past-simple.json",
+          "type": "quiz",
+          "title": "Past simple : my summer",
+          "description": "Practise the past simple with your holiday memories."
+        }
+      ]
+    },
+    {
+      "folder": "02 - What are you like",
+      "title": "What are you like?",
+      "icon": "smile",
+      "files": [
+        {
+          "name": "flashcards-adjectives.json",
+          "type": "flashcards",
+          "title": "Adjectives of personality",
+          "description": "Adjectives to describe someone's character."
+        },
+        {
+          "name": "lesson-describing-people.md",
+          "type": "lesson",
+          "title": "Describing people",
+          "description": "To describe someone in English, we talk about appearance and personality."
+        },
+        {
+          "name": "quiz-personality.json",
+          "type": "quiz",
+          "title": "Personality adjectives",
+          "description": "Describe someone's personality."
+        }
+      ]
+    },
+    {
+      "folder": "03 - Agree and contradict",
+      "icon": "message-text",
+      "files": [
+        {
+          "name": "lesson-so-neither.json",
+          "type": "lesson",
+          "title": "So do I, neither do I",
+          "description": "How to react to what someone says."
+        },
+        {
+          "name": "quiz-agree-disagree.json",
+          "type": "quiz",
+          "title": "So do I / Neither do I",
+          "description": "Agree or disagree with the right auxiliaries."
+        }
+      ]
+    }
+  ]
+}

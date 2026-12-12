@@ -1,0 +1,36 @@
+{
+  "type": "lesson",
+  "title": "So do I, neither do I",
+  "description": "How to react to what someone says.",
+  "sections": [
+    {
+      "title": "Agreeing with a positive sentence",
+      "text": "**So + auxiliary + subject**",
+      "examples": [
+        "I like music. → **So do I.**",
+        "I'm hungry. → **So am I.**",
+        "I went to Rome. → **So did I.**"
+      ]
+    },
+    {
+      "title": "Agreeing with a negative sentence",
+      "text": "**Neither + auxiliary + subject**",
+      "examples": [
+        "I don't like tea. → **Neither do I.**",
+        "I can't dance. → **Neither can I.**"
+      ]
+    },
+    {
+      "title": "Disagreeing",
+      "text": "**Subject + opposite auxiliary**",
+      "examples": [
+        "I love maths. → **Oh, I don't!**",
+        "I haven't seen it. → **Oh, I have!**"
+      ]
+    },
+    {
+      "title": "The golden rule",
+      "tip": "Always look at the auxiliary (or the tense) of the original sentence, and use it again."
+    }
+  ]
+}
