@@ -1,0 +1,13 @@
+{
+  "type": "flashcards",
+  "title": "Adjectives of personality",
+  "cards": [
+    { "front": "outgoing", "back": "sociable, extraverti(e)" },
+    { "front": "reliable", "back": "fiable, sur qui on peut compter" },
+    { "front": "moody", "back": "lunatique" },
+    { "front": "clumsy", "back": "maladroit(e)" },
+    { "front": "bossy", "back": "autoritaire" },
+    { "front": "easy-going", "back": "facile à vivre, cool" },
+    { "front": "stubborn", "back": "têtu(e)" }
+  ]
+}

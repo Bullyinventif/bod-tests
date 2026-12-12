@@ -1,0 +1,12 @@
+{
+  "type": "lesson",
+  "title": "Le prétérit (past simple)",
+  "description": "Comment raconter ce que tu as fait cet été.",
+  "sections": [
+    { "title": "À quoi ça sert ?", "text": "Le **past simple** sert à parler d'actions **terminées** dans le passé, souvent avec un repère de temps : *yesterday, last summer, two days ago, in 2019*." },
+    { "title": "Verbes réguliers", "text": "On ajoute **-ed** à la base verbale.", "list": ["play → played", "visit → visited", "stop → stopped (consonne doublée)", "study → studied (y → ied)"] },
+    { "title": "Verbes irréguliers", "text": "Ils ont une forme à apprendre par cœur.", "list": ["go → went", "see → saw", "have → had", "buy → bought", "eat → ate"] },
+    { "title": "Négation et question", "text": "On utilise l'auxiliaire **did**, et le verbe revient à la base verbale.", "examples": ["I **didn't** go to the beach.", "**Did** you **visit** London?", "Yes, I did. / No, I didn't."] },
+    { "title": "À retenir", "tip": "Un seul marqueur du passé par phrase : soit -ed / forme irrégulière, soit did. Jamais les deux !" }
+  ]
+}

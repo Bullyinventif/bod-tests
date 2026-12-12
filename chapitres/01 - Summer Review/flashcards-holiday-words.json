@@ -1,0 +1,15 @@
+{
+  "type": "flashcards",
+  "title": "Holiday vocabulary",
+  "description": "Le vocabulaire des vacances, recto anglais / verso français.",
+  "cards": [
+    { "front": "a suitcase", "back": "une valise" },
+    { "front": "a sunburn", "back": "un coup de soleil" },
+    { "front": "to go sightseeing", "back": "faire du tourisme" },
+    { "front": "a campsite", "back": "un camping" },
+    { "front": "the seaside", "back": "le bord de mer" },
+    { "front": "a souvenir", "back": "un souvenir (objet)" },
+    { "front": "to sunbathe", "back": "bronzer, prendre un bain de soleil" },
+    { "front": "a day trip", "back": "une excursion d'une journée" }
+  ]
+}

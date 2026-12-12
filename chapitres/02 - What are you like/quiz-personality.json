@@ -1,0 +1,15 @@
+{
+  "type": "quiz",
+  "title": "Personality adjectives",
+  "description": "Décris la personnalité de quelqu'un.",
+  "questions": [
+    { "q": "Someone who always tells the truth is…", "choices": ["honest", "lazy", "shy", "bossy"], "answer": 0 },
+    { "q": "Someone who doesn't like working is…", "choices": ["hard-working", "lazy", "generous", "funny"], "answer": 1 },
+    { "q": "Someone who gives a lot to others is…", "choices": ["mean", "selfish", "generous", "moody"], "answer": 2 },
+    { "q": "Someone who is nervous with new people is…", "choices": ["outgoing", "shy", "confident", "chatty"], "answer": 1 },
+    { "q": "The opposite of 'patient' is…", "choices": ["unpatient", "dispatient", "impatient", "nonpatient"], "answer": 2, "explain": "Le préfixe est im- devant p : impatient." },
+    { "q": "\"What is he like?\" means…", "choices": ["Qu'est-ce qu'il aime ?", "Comment est-il ?", "À qui ressemble-t-il ?", "Que fait-il ?"], "answer": 1, "explain": "What … like? demande une description (personnalité ou physique)." },
+    { "q": "Someone who talks a lot is…", "choices": ["quiet", "chatty", "polite", "clumsy"], "answer": 1 },
+    { "q": "Someone who always gives orders is…", "choices": ["bossy", "kind", "brave", "calm"], "answer": 0 }
+  ]
+}

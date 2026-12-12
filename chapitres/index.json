@@ -1,0 +1,62 @@
+{
+  "generated": "auto",
+  "chapters": [
+    {
+      "folder": "01 - Summer Review",
+      "files": [
+        {
+          "name": "flashcards-holiday-words.json",
+          "type": "flashcards",
+          "title": "Holiday vocabulary"
+        },
+        {
+          "name": "lecon-past-simple.json",
+          "type": "lesson",
+          "title": "Le prétérit (past simple)"
+        },
+        {
+          "name": "quiz-past-simple.json",
+          "type": "quiz",
+          "title": "Past simple : my summer"
+        }
+      ]
+    },
+    {
+      "folder": "02 - What are you like",
+      "title": "What are you like?",
+      "icon": "🙂",
+      "files": [
+        {
+          "name": "flashcards-adjectives.json",
+          "type": "flashcards",
+          "title": "Adjectives of personality"
+        },
+        {
+          "name": "lecon-describing-people.md",
+          "type": "lesson",
+          "title": "Describing people"
+        },
+        {
+          "name": "quiz-personality.json",
+          "type": "quiz",
+          "title": "Personality adjectives"
+        }
+      ]
+    },
+    {
+      "folder": "03 - Agree and contradict",
+      "files": [
+        {
+          "name": "lecon-so-neither.json",
+          "type": "lesson",
+          "title": "So do I, neither do I"
+        },
+        {
+          "name": "quiz-agree-disagree.json",
+          "type": "quiz",
+          "title": "So do I / Neither do I"
+        }
+      ]
+    }
+  ]
+}

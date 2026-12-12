@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bod'Tests</title>
+  <meta name="description" content="Les quiz, leçons et flashcards d'anglais de M. Bodin.">
+  <meta name="theme-color" content="#14224A">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/accueil" aria-label="Bod'Tests, accueil">
+      <!-- Le logo : déposez assets/logo.png (votre logo Canva) et il remplacera automatiquement le logo provisoire. -->
+      <img class="brand-logo" src="assets/logo.png" alt="" onerror="this.onerror=null;this.src='assets/logo.svg'">
+      <span class="brand-name">Bod'Tests</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#/accueil" data-page="accueil"><span aria-hidden="true">🏠</span><span class="nav-label">Accueil</span></a>
+      <a href="#/studio" data-page="studio"><span aria-hidden="true">✏️</span><span class="nav-label">Studio</span></a>
+      <a href="#/importer" data-page="importer"><span aria-hidden="true">📥</span><span class="nav-label">Importer</span></a>
+      <a href="#/compte" data-page="compte"><span aria-hidden="true">👤</span><span class="nav-label">Compte</span></a>
+    </nav>
+    <div class="counters" aria-label="Mes récompenses">
+      <span class="counter" id="counter-bolts" title="Éclairs"><span class="counter-icon" aria-hidden="true">⚡</span><span class="counter-value" id="bolts">0</span></span>
+      <span class="counter" id="counter-glasses" title="Lunettes"><span class="counter-icon" aria-hidden="true">👓</span><span class="counter-value" id="glasses">0</span></span>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="footer">Bod'Tests <span class="version">bêta 0.1</span> · Ta progression reste dans ton navigateur.</footer>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/content.js"></script>
+  <script src="assets/js/players.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

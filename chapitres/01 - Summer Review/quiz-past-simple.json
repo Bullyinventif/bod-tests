@@ -1,0 +1,17 @@
+{
+  "type": "quiz",
+  "title": "Past simple : my summer",
+  "description": "Révise le prétérit avec tes souvenirs de vacances.",
+  "questions": [
+    { "q": "Last summer, I ___ to Spain with my family.", "choices": ["go", "went", "gone", "goed"], "answer": 1, "explain": "Go est irrégulier : go → went → gone." },
+    { "q": "We ___ a lot of photos at the beach.", "choices": ["took", "taked", "take", "taken"], "answer": 0, "explain": "Take → took → taken." },
+    { "q": "___ you enjoy your holidays?", "choices": ["Do", "Were", "Did", "Was"], "answer": 2, "explain": "Question au prétérit : Did + sujet + base verbale." },
+    { "q": "She ___ (not) like the hotel food.", "choices": ["didn't liked", "doesn't like", "didn't like", "not liked"], "answer": 2, "explain": "Après didn't, le verbe reste à la base verbale." },
+    { "q": "The weather ___ amazing every day.", "choices": ["was", "were", "is", "been"], "answer": 0, "explain": "The weather est singulier : was." },
+    { "q": "My brother ___ his phone in the sea!", "choices": ["drop", "dropped", "droped", "drops"], "answer": 1, "explain": "Verbe régulier court : on double la consonne → dropped." },
+    { "q": "We ___ at a campsite near the mountains.", "choices": ["stayed", "staied", "stood", "stay"], "answer": 0, "explain": "Stay → stayed (voyelle + y : on garde le y)." },
+    { "q": "I ___ a fantastic book on the plane.", "choices": ["readed", "red", "read", "reads"], "answer": 2, "explain": "Read → read → read (même orthographe, prononciation différente)." },
+    { "q": "Where ___ you go last August?", "choices": ["did", "do", "were", "have"], "answer": 0, "explain": "Last August = passé terminé → did." },
+    { "q": "They ___ very tired after the long trip.", "choices": ["was", "were", "did", "be"], "answer": 1, "explain": "They + were." }
+  ]
+}

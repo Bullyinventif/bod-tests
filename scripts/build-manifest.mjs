@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Bod'Tests : génère chapitres/index.json, la liste des chapitres et de leurs fichiers.
+// Le prof n'a jamais besoin de lancer ce script : GitHub Actions (ou Vercel) le fait tout seul.
+// Usage manuel (facultatif) : node scripts/build-manifest.mjs
+import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { join, extname, basename, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = join(ROOT, "chapitres");
+const EXT = new Set([".json", ".md", ".html", ".htm", ".pdf"]);
+
+// Même logique que le site (assets/js/content.js) pour deviner le type d'un fichier.
+function guessType(name) {
+  const n = name.toLowerCase();
+  if (/flash|carte|card/.test(n)) return "flashcards";
+  if (/quiz|test|exo|exercice|qcm/.test(n)) return "quiz";
+  return "lesson";
+}
+
+const chapters = [];
+for (const folder of readdirSync(DIR).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }))) {
+  const full = join(DIR, folder);
+  if (!statSync(full).isDirectory() || folder.startsWith(".") || folder.startsWith("_")) continue;
+  let meta = {};
+  try { meta = JSON.parse(readFileSync(join(full, "_dossier.json"), "utf8")); } catch {}
+  const files = [];
+  for (const file of readdirSync(full).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }))) {
+    const ext = extname(file).toLowerCase();
+    if (!EXT.has(ext) || file.startsWith("_") || file.startsWith(".")) continue;
+    const entry = { name: file, type: guessType(file) };
+    if (ext === ".json") {
+      try {
+        const data = JSON.parse(readFileSync(join(full, file), "utf8"));
+        if (data.type) entry.type = data.type;
+        if (data.title) entry.title = data.title;
+      } catch (e) {
+        console.warn(`⚠️  ${folder}/${file} n'est pas un JSON valide : ${e.message}`);
+      }
+    } else if (ext === ".md") {
+      entry.type = "lesson";
+      const first = readFileSync(join(full, file), "utf8").match(/^#\s+(.+)$/m);
+      if (first) entry.title = first[1].trim();
+    }
+    files.push(entry);
+  }
+  chapters.push({ folder, ...(meta.titre && { title: meta.titre }), ...(meta.icone && { icon: meta.icone }), files });
+}
+
+const out = { generated: "auto", chapters };
+writeFileSync(join(DIR, "index.json"), JSON.stringify(out, null, 2) + "\n");
+console.log(`✅ chapitres/index.json : ${chapters.length} chapitres, ${chapters.reduce((s, c) => s + c.files.length, 0)} fichiers`);
