@@ -256,17 +256,14 @@
   // La page du prof s'affiche dans le site (isolée). « Expand » l'agrandit par-dessus le site,
   // fond flouté ; « New tab » l'ouvre à part si elle ne s'affiche pas bien.
   // Les éclairs arrivent dès l'ouverture, une seule fois par fichier.
-  const HINT_KEY = "bodtests.pageHint";
   let onLeave = null;
   function page(root, data, ctx) {
     const isPdf = /\.pdf($|[?&])/i.test(data.url) || /\.pdf$/i.test(ctx.key);
     const T = Content.TYPES[ctx.type] || Content.TYPES.lesson;
-    let firstTime = false;
-    try { firstTime = !localStorage.getItem(HINT_KEY); localStorage.setItem(HINT_KEY, "1"); } catch {}
     root.innerHTML = `<div class="activity page-activity">${topBar(ctx, `<div class="grow activity-title"><span class="type-tile t-${ctx.type}">${Icon(T.icon)}</span>${esc(ctx.title)}</div>
         <button class="btn secondary small" data-expand>${Icon("scale")}<span>Expand</span></button>
         <a class="btn secondary small" href="${esc(data.url)}" target="_blank" rel="noopener">${Icon("external-link")}<span>New tab</span></a>`)}
-      ${firstTime ? `<p class="page-hint" data-hint>${Icon("info-box")}<span>Page not showing properly? Click <b>New tab</b> to open it in another browser tab.</span><button class="icon-btn small" data-hint-close aria-label="Close">${Icon("close")}</button></p>` : ""}
+      <p class="page-hint" data-hint lang="fr">${Icon("warning-diamond")}<span>La page ne s'affiche pas bien ? Clique sur <b>New tab</b> pour l'ouvrir dans un nouvel onglet.</span><button class="icon-btn small" data-hint-close aria-label="Fermer">${Icon("close")}</button></p>
       <div class="page-frame" data-frame>
         <div class="page-frame-bar">
           <span class="grow">${esc(ctx.title)}</span>

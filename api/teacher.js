@@ -8,7 +8,7 @@
    - BLOB_READ_WRITE_TOKEN  : ajoutée toute seule par Vercel quand on relie un stockage Blob au projet */
 const crypto = require("node:crypto");
 const { put, head, del, BlobNotFoundError } = require("@vercel/blob");
-const { PREFIX, EXT, allBlobs, describeJson } = require("./_lib.js");
+const { PREFIX, EXT, SETTINGS, HISTORY, allBlobs, readJson, writeJson, describeJson } = require("./_lib.js");
 
 const MAX_BYTES = 3 * 1024 * 1024;
 
@@ -56,6 +56,27 @@ async function exists(pathname) {
   catch (e) { if (e instanceof BlobNotFoundError) return false; throw e; }
 }
 
+// Titre lisible d'un fichier, pour l'historique.
+function titleOf(file, bytes, detected) {
+  const text = /\.(json|md|txt|html?)$/i.test(file) ? bytes.toString("utf8") : "";
+  if (detected && detected.title) return detected.title;
+  const m = /\.md$/i.test(file) ? text.match(/^#\s+(.+)$/m) : /\.html?$/i.test(file) ? text.match(/<title[^>]*>([^<]{1,120})<\/title>/i) : null;
+  return m ? m[1].trim() : "";
+}
+const kindOf = (file, detected) => detected ? detected.type : /\.(md|txt)$/i.test(file) ? "lesson" : /\.pdf$/i.test(file) ? "pdf" : /\.html?$/i.test(file) ? "page" : "file";
+
+// Historique : les 300 dernières actions, la plus récente en premier.
+async function addHistory(entry) {
+  try {
+    const h = await readJson(HISTORY, []);
+    const list = Array.isArray(h) ? h : [];
+    list.unshift({ at: new Date().toISOString(), ...entry });
+    await writeJson(HISTORY, list.slice(0, 300));
+  } catch {}
+}
+
+const ICON = /^[a-z0-9-]{1,40}$/;
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -73,8 +94,28 @@ module.exports = async (req, res) => {
 
   try {
     if (body.action === "login" || body.action === "list") {
-      const files = (await allBlobs()).map(f => ({ chapter: f.chapter, name: f.name, size: f.size, uploadedAt: f.uploadedAt }));
-      return res.status(200).json({ ok: true, files });
+      const [blobs, settings] = await Promise.all([allBlobs(), readJson(SETTINGS, {})]);
+      const files = blobs.map(f => ({ chapter: f.chapter, name: f.name, size: f.size, uploadedAt: f.uploadedAt }));
+      return res.status(200).json({ ok: true, files, settings: settings || {} });
+    }
+
+    if (body.action === "history") {
+      const h = await readJson(HISTORY, []);
+      return res.status(200).json({ ok: true, history: Array.isArray(h) ? h : [] });
+    }
+
+    // Réglages d'un chapitre : titre affiché et icône. Crée aussi un chapitre vide.
+    if (body.action === "chapter") {
+      const chapter = cleanChapter(body.chapter);
+      if (!chapter) return res.status(400).json({ error: "Please choose a valid chapter name." });
+      const title = String(body.title || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60);
+      const icon = ICON.test(String(body.icon || "")) ? String(body.icon) : "";
+      const settings = (await readJson(SETTINGS, {})) || {};
+      const isNew = !!body.create && !settings[chapter];
+      settings[chapter] = { ...(title && { title }), ...(icon && { icon }) };
+      await writeJson(SETTINGS, settings);
+      await addHistory({ action: isNew ? "chapter-created" : "chapter-updated", chapter, title, icon });
+      return res.status(200).json({ ok: true, chapter, settings });
     }
 
     if (body.action === "upload") {
@@ -89,7 +130,7 @@ module.exports = async (req, res) => {
       // Un .json doit être un quiz, des flashcards ou une leçon que le site sait lire.
       let detected = null;
       if (/\.json$/i.test(file)) {
-        try { detected = describeJson(bytes.toString("utf8")).type; }
+        try { detected = describeJson(bytes.toString("utf8")); }
         catch { return res.status(400).json({ error: "This JSON file isn't a quiz, flashcards or lesson the site can read." }); }
       }
 
@@ -104,7 +145,13 @@ module.exports = async (req, res) => {
         contentType: contentType(file),
         cacheControlMaxAge: 60
       });
-      return res.status(200).json({ ok: true, chapter, file, type: detected, updated: already });
+      await addHistory({
+        action: already ? "replaced" : "added", chapter, file, size: bytes.length,
+        kind: kindOf(file, detected), title: titleOf(file, bytes, detected),
+        ...(detected && detected.count && { count: detected.count }),
+        ...(body.source === "studio" && { source: "studio" })
+      });
+      return res.status(200).json({ ok: true, chapter, file, type: detected && detected.type, updated: already });
     }
 
     if (body.action === "delete") {
@@ -114,6 +161,7 @@ module.exports = async (req, res) => {
       const pathname = `${PREFIX}${chapter}/${file}`;
       if (!(await exists(pathname))) return res.status(404).json({ error: "This file is already gone." });
       await del(pathname);
+      await addHistory({ action: "deleted", chapter, file, kind: kindOf(file, null) });
       return res.status(200).json({ ok: true });
     }
 

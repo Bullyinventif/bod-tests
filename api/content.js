@@ -1,6 +1,6 @@
 /* Bod'Tests : liste publique des fichiers ajoutés par le prof depuis l'espace professeur.
    Le site la fusionne avec chapitres/index.json (les fichiers livrés avec le site). */
-const { allBlobs, describeJson } = require("./_lib.js");
+const { allBlobs, describeJson, readJson, SETTINGS } = require("./_lib.js");
 
 // Petit cache en mémoire : un .json n'est relu que s'il a changé.
 const meta = new Map();
@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ chapters: [] });
   }
   try {
-    const files = await allBlobs();
+    const [files, settings] = await Promise.all([allBlobs(), readJson(SETTINGS, {})]);
     const byChapter = new Map();
     await Promise.all(files.map(async f => {
       const m = await metaFor(f);
@@ -39,7 +39,13 @@ module.exports = async (req, res) => {
       const url = "api/file?p=" + encodeURIComponent(f.chapter + "/" + f.name) + "&v=" + new Date(f.uploadedAt).getTime();
       byChapter.get(f.chapter).push({ name: f.name, url, ...m });
     }));
-    const chapters = [...byChapter].map(([folder, list]) => ({ folder, files: list }));
+    // Réglages du prof (titre affiché, icône) : aussi pour les chapitres livrés avec le site,
+    // et pour un chapitre encore vide qu'il vient de créer.
+    for (const folder of Object.keys(settings || {})) if (!byChapter.has(folder)) byChapter.set(folder, []);
+    const chapters = [...byChapter].map(([folder, list]) => {
+      const s = (settings && settings[folder]) || {};
+      return { folder, ...(s.title && { title: s.title }), ...(s.icon && { icon: s.icon }), files: list };
+    });
     // Le réseau de Vercel garde la réponse 10 s : les nouveaux fichiers apparaissent presque tout de suite.
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=10, stale-while-revalidate=60");
     return res.status(200).json({ chapters });

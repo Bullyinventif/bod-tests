@@ -49,6 +49,8 @@
     const map = new Map(a.map(c => [c.folder, { ...c, files: [...c.files] }]));
     for (const c of b) {
       const cur = map.get(c.folder) || { folder: c.folder, files: [] };
+      if (c.title) cur.title = c.title;
+      if (c.icon) cur.icon = c.icon;
       for (const f of c.files) {
         const i = cur.files.findIndex(x => x.name === f.name);
         if (i >= 0) cur.files[i] = f; else cur.files.push(f);
