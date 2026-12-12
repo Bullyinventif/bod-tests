@@ -112,9 +112,9 @@ module.exports = async (req, res) => {
       const icon = ICON.test(String(body.icon || "")) ? String(body.icon) : "";
       const settings = (await readJson(SETTINGS, {})) || {};
       const isNew = !!body.create && !settings[chapter];
-      settings[chapter] = { ...(title && { title }), ...(icon && { icon }) };
+      settings[chapter] = { ...(title && { title }), ...(icon && { icon }), ...(body.hidden === true && { hidden: true }) };
       await writeJson(SETTINGS, settings);
-      await addHistory({ action: isNew ? "chapter-created" : "chapter-updated", chapter, title, icon });
+      await addHistory({ action: isNew ? "chapter-created" : body.restored ? "chapter-restored" : "chapter-updated", chapter, title, icon });
       return res.status(200).json({ ok: true, chapter, settings });
     }
 
@@ -145,6 +145,9 @@ module.exports = async (req, res) => {
         contentType: contentType(file),
         cacheControlMaxAge: 60
       });
+      // Un envoi dans un chapitre supprimé le fait réapparaître.
+      const st = (await readJson(SETTINGS, {})) || {};
+      if (st[chapter] && st[chapter].hidden) { delete st[chapter].hidden; await writeJson(SETTINGS, st); }
       await addHistory({
         action: already ? "replaced" : "added", chapter, file, size: bytes.length,
         kind: kindOf(file, detected), title: titleOf(file, bytes, detected),
@@ -163,6 +166,20 @@ module.exports = async (req, res) => {
       await del(pathname);
       await addHistory({ action: "deleted", chapter, file, kind: kindOf(file, null) });
       return res.status(200).json({ ok: true });
+    }
+
+    // Supprimer un chapitre : ses fichiers envoyés sont effacés, et le chapitre est caché aux élèves
+    // (c'est la seule façon de retirer un chapitre livré avec le site).
+    if (body.action === "deleteChapter") {
+      const chapter = cleanChapter(body.chapter);
+      if (!chapter) return res.status(400).json({ error: "Unknown chapter." });
+      const files = (await allBlobs()).filter(f => f.chapter === chapter);
+      for (let i = 0; i < files.length; i += 100) await del(files.slice(i, i + 100).map(f => f.pathname));
+      const settings = (await readJson(SETTINGS, {})) || {};
+      settings[chapter] = { ...(settings[chapter] || {}), hidden: true };
+      await writeJson(SETTINGS, settings);
+      await addHistory({ action: "chapter-deleted", chapter, title: (settings[chapter] && settings[chapter].title) || "", count: files.length });
+      return res.status(200).json({ ok: true, deleted: files.length, settings });
     }
 
     return res.status(400).json({ error: "Unknown action." });

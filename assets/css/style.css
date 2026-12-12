@@ -586,3 +586,8 @@ textarea.input + .input { margin-top: 10px; }
 }
 .page-hint { background: #fff4d6; border-color: #f2c94c; color: #5a4300; }
 [data-theme="dark"] .page-hint { background: #3a3014; border-color: #8a6d1a; color: #ffe6a3; }
+.t-hist.t-chapter-deleted .type-tile { background: var(--red-soft); color: var(--red); }
+.t-danger:hover, .t-danger.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.t-sub { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; font-size: 1.05rem; color: var(--muted); }
+.t-sub .px { width: 22px; height: 22px; }
+.t-hidden { opacity: .75; }

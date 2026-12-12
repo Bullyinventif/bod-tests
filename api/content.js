@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
     for (const folder of Object.keys(settings || {})) if (!byChapter.has(folder)) byChapter.set(folder, []);
     const chapters = [...byChapter].map(([folder, list]) => {
       const s = (settings && settings[folder]) || {};
-      return { folder, ...(s.title && { title: s.title }), ...(s.icon && { icon: s.icon }), files: list };
+      return { folder, ...(s.title && { title: s.title }), ...(s.icon && { icon: s.icon }), ...(s.hidden && { hidden: true }), files: s.hidden ? [] : list };
     });
     // Le réseau de Vercel garde la réponse 10 s : les nouveaux fichiers apparaissent presque tout de suite.
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=10, stale-while-revalidate=60");

@@ -134,10 +134,12 @@
     }
     await reload(false);
 
-    const chapters = () => {
+    const isHidden = folder => !!(S.settings[folder] && S.settings[folder].hidden);
+    const allChapters = () => {
       const names = new Set([...S.site.map(c => c.folder), ...S.files.map(f => f.chapter), ...Object.keys(S.settings)]);
       return [...names].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
     };
+    const chapters = () => allChapters().filter(c => !isHidden(c));
     const chapterTitle = folder => (S.settings[folder] && S.settings[folder].title) || (S.site.find(c => c.folder === folder) || {}).title || Content.folderTitle(folder);
     const chapterIcon = folder => (S.settings[folder] && S.settings[folder].icon) || (S.site.find(c => c.folder === folder) || {}).icon || "folder";
 
@@ -551,8 +553,8 @@
         onPick(b.dataset.iconPick);
       }));
     }
-    async function saveChapter(chapter, title, icon, create) {
-      const r = await call({ action: "chapter", password: getPw(), chapter, title, icon, create: !!create });
+    async function saveChapter(chapter, title, icon, create, restored) {
+      const r = await call({ action: "chapter", password: getPw(), chapter, title, icon, create: !!create, restored: !!restored });
       if (r.status === 200) { S.settings = r.data.settings || S.settings; await reload(false); stats(); return true; }
       if (r.status === 401) { setPw(""); login(root); return false; }
       Fx.toast(r.data.error || "Something went wrong.", "warning-diamond");
@@ -584,6 +586,7 @@
         if (ok) { Fx.toast("Chapter created!", "folder-plus"); paneChapters(); }
       };
       const list = pane.querySelector("[data-list]");
+      const hidden = allChapters().filter(isHidden);
       chapters().forEach(ch => {
         const site = S.site.find(c => c.folder === ch);
         const n = site ? site.files.length : 0;
@@ -597,8 +600,35 @@
           <label class="field">Icon</label>
           <div data-icons>${iconGrid(icon)}</div>
           <div class="btn-row"><button class="btn" data-save>${Icon("save")} Save</button>
-          <a class="btn secondary" href="#/dossier/${encodeURIComponent(ch)}">${Icon("play")} Open</a></div>
+          <a class="btn secondary" href="#/dossier/${encodeURIComponent(ch)}">${Icon("play")} Open</a>
+          <button class="btn secondary t-danger" data-delete>${Icon("trash")}<span>Delete chapter</span></button></div>
+          <p class="hint-line" data-delete-info hidden></p>
         </details>`);
+        const mineCount = S.files.filter(f => f.chapter === ch).length;
+        const builtIn = Math.max(0, n - mineCount);
+        const delBtn = el.querySelector("[data-delete]"), info = el.querySelector("[data-delete-info]");
+        let armed = false;
+        delBtn.onclick = async () => {
+          if (!armed) {
+            armed = true;
+            delBtn.classList.add("danger");
+            delBtn.querySelector("span").textContent = "Yes, delete it";
+            info.hidden = false;
+            info.innerHTML = `${Icon("warning-diamond")} <span>${mineCount ? `Your <b>${mineCount} uploaded file${mineCount > 1 ? "s" : ""}</b> will be erased for good. ` : ""}${builtIn ? `The ${builtIn} file${builtIn > 1 ? "s" : ""} that came with the site will be hidden. ` : ""}Students won't see this chapter any more. Click <b>Yes, delete it</b> to confirm.</span>`;
+            Fx.bad(delBtn);
+            setTimeout(() => { if (!delBtn.isConnected || delBtn.disabled) return; armed = false; delBtn.classList.remove("danger"); delBtn.querySelector("span").textContent = "Delete chapter"; info.hidden = true; }, 6000);
+            return;
+          }
+          delBtn.disabled = true;
+          const r = await call({ action: "deleteChapter", password: getPw(), chapter: ch });
+          if (r.status === 401) { setPw(""); login(root); return; }
+          if (r.status !== 200) { delBtn.disabled = false; Fx.toast(r.data.error || "Something went wrong.", "warning-diamond"); return; }
+          S.settings = r.data.settings || S.settings;
+          S.files = S.files.filter(f => f.chapter !== ch);
+          await reload(false); stats();
+          Fx.toast(`Chapter deleted${r.data.deleted ? ` (${r.data.deleted} file${r.data.deleted > 1 ? "s" : ""} erased)` : ""}`, "trash");
+          paneChapters();
+        };
         wireIconGrid(el.querySelector("[data-icons]"), v => {
           icon = v;
           el.querySelector(".folder-badge").innerHTML = Icon(v);
@@ -612,6 +642,21 @@
         };
         list.appendChild(el);
       });
+      if (hidden.length) {
+        list.appendChild(h(`<h3 class="t-sub">${Icon("trash")} Deleted chapters <span class="count">${hidden.length}</span></h3>`));
+        hidden.forEach(ch => {
+          const el = h(`<div class="row t-hidden"><span class="folder-art small">${Icon("folder")}<span class="folder-badge">${Icon(chapterIcon(ch))}</span></span>
+            <div class="grow"><div class="title">${esc(chapterTitle(ch))}</div><div class="sub">${esc(ch)} · hidden from students</div></div>
+            <button class="btn secondary small" data-restore>${Icon("reload")}<span>Show it again</span></button></div>`);
+          el.querySelector("[data-restore]").onclick = async e => {
+            const btn = e.currentTarget; btn.disabled = true;
+            const st = S.settings[ch] || {};
+            if (await saveChapter(ch, st.title || "", st.icon || "", false, true)) { Fx.toast("Chapter visible again", "reload"); paneChapters(); }
+            else btn.disabled = false;
+          };
+          list.appendChild(el);
+        });
+      }
     }
 
     /* ===== Onglet « History » ===== */
@@ -637,9 +682,11 @@
         if (e.action === "replaced") return `${e.source === "studio" ? "Edited in the Studio" : "Replaced"} the ${what} in ${where}`;
         if (e.action === "deleted") return `Deleted the ${what} from ${where}`;
         if (e.action === "chapter-created") return `Created the chapter ${where}`;
+        if (e.action === "chapter-deleted") return `Deleted the chapter ${where}${e.count ? ` and its ${e.count} uploaded file${e.count > 1 ? "s" : ""}` : ""}`;
+        if (e.action === "chapter-restored") return `Brought back the chapter ${where}`;
         return `Changed the chapter ${where}${e.icon ? " (name and icon)" : ""}`;
       }
-      const ICONS = { added: "plus", replaced: "refresh", deleted: "trash", "chapter-created": "folder-plus", "chapter-updated": "folder" };
+      const ICONS = { added: "plus", replaced: "refresh", deleted: "trash", "chapter-created": "folder-plus", "chapter-updated": "folder", "chapter-deleted": "trash", "chapter-restored": "reload" };
       function render(filter) {
         const items = all.filter(e => filter === "all" || (filter === "chapter" ? /^chapter/.test(e.action) : e.action === filter));
         if (!items.length) { list.innerHTML = `<div class="card empty">${Icon("clock")}${all.length ? "Nothing here with this filter." : "Nothing yet. Everything you add, change or delete will be listed here."}</div>`; return; }
@@ -650,7 +697,7 @@
           const dayLabel = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
           if (dayLabel !== day) { day = dayLabel; list.appendChild(h(`<div class="t-day">${Icon("calendar")}${esc(dayLabel)}</div>`)); }
           const w = when(e.at);
-          const details = [d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), w.rel, e.file, e.size ? size(e.size) : "", e.count ? `${e.count} ${e.kind === "quiz" ? "question" : e.kind === "flashcards" ? "card" : "section"}${e.count > 1 ? "s" : ""}` : ""].filter(Boolean);
+          const details = [d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), w.rel, e.file, e.size ? size(e.size) : "", e.count && e.kind ? `${e.count} ${e.kind === "quiz" ? "question" : e.kind === "flashcards" ? "card" : "section"}${e.count > 1 ? "s" : ""}` : ""].filter(Boolean);
           const el = h(`<div class="row t-hist t-${esc(e.action)}"><span class="type-tile">${Icon(ICONS[e.action] || "info-box")}</span>
             <div class="grow"><div class="title">${sentence(e)}</div><div class="sub" title="${esc(w.full)}">${details.map(esc).join(" · ")}</div></div>
             ${e.file && e.action !== "deleted" && exists(e.chapter, e.file) ? `<a class="btn secondary small" href="${viewHref(e.chapter, e.file)}">${Icon("play")}<span>View</span></a>` : ""}</div>`);

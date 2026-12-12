@@ -51,6 +51,7 @@
       const cur = map.get(c.folder) || { folder: c.folder, files: [] };
       if (c.title) cur.title = c.title;
       if (c.icon) cur.icon = c.icon;
+      if (c.hidden) { map.delete(c.folder); continue; }
       for (const f of c.files) {
         const i = cur.files.findIndex(x => x.name === f.name);
         if (i >= 0) cur.files[i] = f; else cur.files.push(f);
