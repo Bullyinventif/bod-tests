@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
       bytes = Buffer.from(withFullscreenButton(bytes.toString("utf8")), "utf8");
     }
     // ?v= change à chaque nouvel envoi : la copie gardée par Vercel peut durer longtemps.
-    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=86400");
+    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
     return res.status(200).send(bytes);
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");

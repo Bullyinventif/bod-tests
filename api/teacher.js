@@ -163,8 +163,10 @@ module.exports = async (req, res) => {
         cacheControlMaxAge: 60
       });
       // Un envoi dans un chapitre supprimé le fait réapparaître.
-      const st = (await readJson(SETTINGS, {})) || {};
-      if (st[chapter] && st[chapter].hidden) { delete st[chapter].hidden; await writeJson(SETTINGS, st); }
+      try {
+        const st = (await readJson(SETTINGS, {})) || {};
+        if (st[chapter] && st[chapter].hidden) { delete st[chapter].hidden; await writeJson(SETTINGS, st); }
+      } catch {}
       await addHistory({
         action: already ? "replaced" : "added", chapter, file, size: bytes.length,
         kind: kindOf(file, detected), title: titleOf(file, bytes, detected),
