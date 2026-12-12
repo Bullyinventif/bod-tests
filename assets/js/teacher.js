@@ -122,17 +122,17 @@
     root.innerHTML = `<div class="muted">Loading…</div>`;
     const S = { files: data.files || [], settings: data.settings || {}, site: [], tab: "add" };
 
-    async function reload(withList) {
+    async function reload(withList, initial) {
       if (withList) {
         const r = await call({ action: "list", password: getPw() });
         if (r.status === 401) { setPw(""); login(root); return false; }
         if (r.status === 200) { S.files = r.data.files || []; S.settings = r.data.settings || {}; }
       }
-      Content.refresh();
+      if (initial) Content.refresh(); else Content.changed();
       S.site = await Content.chapters();
       return true;
     }
-    await reload(false);
+    await reload(false, true);
 
     const isHidden = folder => !!(S.settings[folder] && S.settings[folder].hidden);
     const allChapters = () => {

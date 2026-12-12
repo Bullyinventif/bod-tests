@@ -41,8 +41,16 @@
     try { return (await getJSON(BASE + "index.json")).chapters || []; } catch { return []; }
   }
   // Fichiers du prof : chaque fichier a sa propre adresse (url).
+  // Le réseau de Vercel garde la liste quelques secondes. Juste après un changement du prof, on demande
+  // une adresse neuve (?fresh=) pour voir tout de suite ce qu'il vient de faire, même après Ctrl+F5.
+  const STAMP = "bt-content-stamp";
+  function teacherUrl() {
+    let s = 0;
+    try { s = +localStorage.getItem(STAMP) || 0; } catch {}
+    return s && Date.now() - s < 15 * 60 * 1000 ? "api/content?fresh=" + s : "api/content";
+  }
   async function fromTeacher() {
-    try { return (await getJSON("api/content")).chapters || []; } catch { return []; }
+    try { return (await getJSON(teacherUrl())).chapters || []; } catch { return []; }
   }
   // Fusionne les deux listes : même dossier = même chapitre ; même nom de fichier = celui du prof gagne.
   function merge(a, b) {
@@ -101,6 +109,11 @@
 
     // Oublie la liste (après un envoi du prof) pour la relire au prochain affichage.
     refresh() { chaptersPromise = null; fileCache.clear(); },
+    // Le prof vient de changer quelque chose : relire la liste sans passer par la copie du réseau.
+    changed() {
+      try { localStorage.setItem(STAMP, String(Date.now())); } catch {}
+      Content.refresh();
+    },
 
     async chapter(folder) {
       return (await Content.chapters()).find(c => c.folder === folder);
