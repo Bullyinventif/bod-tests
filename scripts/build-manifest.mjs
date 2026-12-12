@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bod'Tests : génère chapitres/index.json, la liste des chapitres et de leurs fichiers.
-// Le prof n'a jamais besoin de lancer ce script : GitHub Actions (ou Vercel) le fait tout seul.
+// Le prof n'a jamais besoin de lancer ce script : Vercel le fait tout seul à chaque mise en ligne.
 // Usage manuel (facultatif) : node scripts/build-manifest.mjs
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join, extname, basename, dirname } from "node:path";

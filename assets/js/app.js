@@ -30,7 +30,7 @@
     if (page === "accueil" && args[0]) { location.replace("#/dossier/" + encodeURIComponent(args[0])); return; }
     Players.stop();
 
-    const nav = { accueil: "accueil", dossier: "accueil", c: "accueil", studio: "studio", s: "studio", importer: "importer", compte: "compte" }[page] || "accueil";
+    const nav = { accueil: "accueil", dossier: "accueil", c: "accueil", studio: "studio", s: "studio", importer: "importer", compte: "compte", teacher: "teacher" }[page] || "accueil";
     document.querySelectorAll(".nav a").forEach(a => {
       const on = a.dataset.page === nav;
       a.classList.toggle("active", on);
@@ -42,7 +42,7 @@
     app.style.opacity = 0;
     window.scrollTo({ top: 0 });
 
-    const titles = { accueil: "Home", studio: "Studio", importer: "Import", compte: "Account" };
+    const titles = { accueil: "Home", studio: "Studio", importer: "Import", compte: "Account", teacher: "Teacher area" };
     document.title = (titles[nav] ? titles[nav] + " · " : "") + "Bod'Tests";
 
     switch (page) {
@@ -52,6 +52,7 @@
       case "studio": args[0] ? Pages.studio(app, args[0]) : Pages.studioList(app); break;
       case "importer": Pages.importer(app); break;
       case "compte": Pages.account(app); break;
+      case "teacher": Pages.teacher(app); break;
       default: Pages.home(app);
     }
     Fx.pageIn(app);

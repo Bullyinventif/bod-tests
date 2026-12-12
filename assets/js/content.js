@@ -1,9 +1,7 @@
 /* Bod'Tests : trouve les chapitres (dossiers) et leurs fichiers, automatiquement.
-
-   Un site statique ne peut pas « lister » un dossier tout seul. On utilise donc :
-   1. chapitres/index.json : la liste est recréée automatiquement à chaque mise en ligne
-      (action GitHub Pages, action « Liste des chapitres », build Vercel). Le prof n'y touche jamais.
-   2. Si cette liste manque, sur *.github.io : l'API publique de GitHub, qui lit le dépôt en direct. */
+   Un site statique ne peut pas « lister » un dossier tout seul : à chaque mise en ligne, Vercel lance
+   scripts/build-manifest.mjs, qui écrit la liste dans chapitres/index.json. Le prof n'y touche jamais.
+   Les fichiers ajoutés depuis l'espace professeur viennent en plus de api/content (stockage Vercel Blob). */
 (function () {
   const BASE = "chapitres/";
   const EXT = /\.(json|md|txt|html?|pdf)$/i;
@@ -40,39 +38,24 @@
   }
 
   async function fromManifest() {
-    const m = await getJSON(BASE + "index.json");
-    return m.chapters || [];
+    try { return (await getJSON(BASE + "index.json")).chapters || []; } catch { return []; }
   }
-
-  // Liste en direct via l'API GitHub (seulement sur *.github.io).
-  async function fromGitHub() {
-    const host = location.hostname;
-    if (!host.endsWith(".github.io")) return null;
-    const owner = host.split(".")[0];
-    const seg = location.pathname.split("/").filter(Boolean)[0];
-    const repo = seg && !seg.includes(".") ? seg : host;
-    const cacheKey = "bodtests.tree." + owner + "/" + repo;
-    try {
-      const c = JSON.parse(sessionStorage.getItem(cacheKey));
-      if (c && Date.now() - c.t < 120000) return c.chapters;
-    } catch {}
-    const info = await getJSON(`https://api.github.com/repos/${owner}/${repo}`);
-    const tree = await getJSON(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(info.default_branch)}?recursive=1`);
-    const map = new Map();
-    for (const item of tree.tree || []) {
-      if (item.type !== "blob" || !item.path.startsWith(BASE)) continue;
-      const parts = item.path.slice(BASE.length).split("/");
-      if (parts.length !== 2) continue;
-      const [folder, name] = parts;
-      if (folder.startsWith("_") || folder.startsWith(".")) continue;
-      if (!map.has(folder)) map.set(folder, { folder, files: [], hasMeta: false });
-      if (name === "_dossier.json") map.get(folder).hasMeta = true;
-      else if (EXT.test(name) && !name.startsWith("_") && !name.startsWith(".")) map.get(folder).files.push({ name });
+  // Fichiers du prof : chaque fichier a sa propre adresse (url).
+  async function fromTeacher() {
+    try { return (await getJSON("api/content")).chapters || []; } catch { return []; }
+  }
+  // Fusionne les deux listes : même dossier = même chapitre ; même nom de fichier = celui du prof gagne.
+  function merge(a, b) {
+    const map = new Map(a.map(c => [c.folder, { ...c, files: [...c.files] }]));
+    for (const c of b) {
+      const cur = map.get(c.folder) || { folder: c.folder, files: [] };
+      for (const f of c.files) {
+        const i = cur.files.findIndex(x => x.name === f.name);
+        if (i >= 0) cur.files[i] = f; else cur.files.push(f);
+      }
+      map.set(c.folder, cur);
     }
-    const chapters = [...map.values()].sort((a, b) => sortFr(a.folder, b.folder));
-    chapters.forEach(c => c.files.sort((a, b) => sortFr(a.name, b.name)));
-    try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), chapters })); } catch {}
-    return chapters;
+    return [...map.values()].sort((x, y) => sortFr(x.folder, y.folder));
   }
 
   let chaptersPromise = null;
@@ -86,29 +69,20 @@
 
     chapters() {
       if (!chaptersPromise) chaptersPromise = (async () => {
-        // La liste chapitres/index.json est recréée à chaque mise en ligne : c'est la source principale.
-        // Si elle manque (par exemple GitHub Pages en mode « branche » sans action), on demande à GitHub.
-        const manifest = await fromManifest().catch(() => null);
-        const live = manifest ? null : await fromGitHub().catch(() => null);
-        const known = new Map((manifest || []).map(c => [c.folder, c]));
-        const raw = live || manifest || [];
+        const [mine, teacher] = await Promise.all([fromManifest(), fromTeacher()]);
+        const raw = merge(mine, teacher);
         const out = [];
         for (const c of raw) {
-          const m = known.get(c.folder) || {};
-          let title = c.title || m.title, icon = c.icon || m.icon;
-          if (live && c.hasMeta && !m.title) {
-            try { const meta = await getJSON(path(c.folder, "_dossier.json")); title = meta.titre || meta.title; icon = meta.icone || meta.icon; } catch {}
-          }
-          const mFiles = new Map((m.files || []).map(f => [f.name, f]));
+          const title = c.title, icon = c.icon;
           out.push({
             folder: c.folder,
             title: title || folderTitle(c.folder),
             icon: icon || "",
             files: c.files.map(f => {
-              const mf = mFiles.get(f.name) || f;
+              const mf = f;
               return {
                 name: f.name,
-                path: path(c.folder, f.name),
+                path: f.url || path(c.folder, f.name),
                 key: "c:" + c.folder + "/" + f.name,
                 type: /\.(md|txt)$/i.test(f.name) ? "lesson" : TYPES[mf.type] ? mf.type : guessType(f.name),
                 title: mf.title || titleFromName(f.name),
@@ -121,6 +95,9 @@
       })();
       return chaptersPromise;
     },
+
+    // Oublie la liste (après un envoi du prof) pour la relire au prochain affichage.
+    refresh() { chaptersPromise = null; fileCache.clear(); },
 
     async chapter(folder) {
       return (await Content.chapters()).find(c => c.folder === folder);

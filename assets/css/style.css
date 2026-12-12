@@ -495,3 +495,17 @@ button.pill { cursor: pointer; padding: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* =================== Espace prof =================== */
+.teacher-link { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border-radius: 12px; color: rgba(255, 255, 255, .6); text-decoration: none; font-weight: 800; font-size: .9rem; }
+.teacher-link .px { width: 20px; height: 20px; }
+.teacher-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.login-card { max-width: 460px; }
+.login-card .type-tile { margin-bottom: 4px; }
+.form-error { display: flex; gap: 8px; align-items: center; color: var(--red-ink); background: var(--red-soft); padding: 10px 14px; border-radius: 12px; font-weight: 700; margin: 14px 0 0; }
+.form-error .px { width: 20px; height: 20px; }
+select.input { cursor: pointer; appearance: auto; }
+textarea.input { resize: vertical; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.5; }
+.status.error { color: var(--red-ink); }
+.card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
+.card h2 .px { color: var(--accent); }

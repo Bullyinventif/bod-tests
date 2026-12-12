@@ -1,0 +1,43 @@
+/* Bod'Tests : liste publique des fichiers ajoutés par le prof depuis l'espace professeur.
+   Le site la fusionne avec chapitres/index.json (les fichiers livrés avec le site). */
+const { allBlobs, describeJson } = require("./_lib.js");
+
+// Petit cache en mémoire : un .json n'est relu que s'il a changé.
+const meta = new Map();
+async function metaFor(f) {
+  if (!/\.json$/i.test(f.name)) return {};
+  const key = f.url + "|" + f.uploadedAt;
+  if (meta.has(key)) return meta.get(key);
+  let m = {};
+  try {
+    const r = await fetch(f.url + "?v=" + encodeURIComponent(String(f.uploadedAt)));
+    if (r.ok) m = describeJson(await r.text());
+  } catch {}
+  meta.set(key, m);
+  return m;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ chapters: [] });
+  }
+  try {
+    const files = await allBlobs();
+    const byChapter = new Map();
+    await Promise.all(files.map(async f => {
+      const m = await metaFor(f);
+      if (!byChapter.has(f.chapter)) byChapter.set(f.chapter, []);
+      byChapter.get(f.chapter).push({ name: f.name, url: f.url + "?v=" + new Date(f.uploadedAt).getTime(), ...m });
+    }));
+    const chapters = [...byChapter].map(([folder, list]) => ({ folder, files: list }));
+    // Le réseau de Vercel garde la réponse 10 s : les nouveaux fichiers apparaissent presque tout de suite.
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=10, stale-while-revalidate=60");
+    return res.status(200).json({ chapters });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ chapters: [], error: "storage" });
+  }
+};

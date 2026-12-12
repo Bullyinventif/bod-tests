@@ -1,0 +1,124 @@
+/* Bod'Tests : espace professeur (fonction serveur Vercel).
+   Le professeur envoie un fichier depuis le site ; cette fonction le range dans Vercel Blob,
+   sous chapitres/<chapitre>/<fichier>. Le site l'affiche aussitôt (via api/content.js).
+   Le mot de passe et la clé de stockage restent sur le serveur, jamais dans le navigateur.
+
+   Variables d'environnement (voir DEPLOY.md) :
+   - TEACHER_PASSWORD       : le mot de passe du professeur (obligatoire)
+   - BLOB_READ_WRITE_TOKEN  : ajoutée toute seule par Vercel quand on relie un stockage Blob au projet */
+const crypto = require("node:crypto");
+const { put, head, del, BlobNotFoundError } = require("@vercel/blob");
+const { PREFIX, EXT, allBlobs, describeJson } = require("./_lib.js");
+
+const MAX_BYTES = 3 * 1024 * 1024;
+
+// Anti-force brute basique : 8 essais ratés par adresse IP et par quart d'heure.
+const failures = new Map();
+const WINDOW = 15 * 60 * 1000, MAX_FAILS = 8;
+function blocked(ip) {
+  const f = failures.get(ip);
+  if (!f) return false;
+  if (Date.now() - f.start > WINDOW) { failures.delete(ip); return false; }
+  return f.count >= MAX_FAILS;
+}
+function fail(ip) {
+  const f = failures.get(ip);
+  if (!f || Date.now() - f.start > WINDOW) failures.set(ip, { start: Date.now(), count: 1 });
+  else f.count++;
+}
+
+function passwordOk(given) {
+  const real = process.env.TEACHER_PASSWORD || "";
+  if (!real || typeof given !== "string") return false;
+  const a = crypto.createHash("sha256").update(given).digest();
+  const b = crypto.createHash("sha256").update(real).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Noms sûrs : pas de « / », pas de « .. », pas de caractères interdits sous Windows.
+function cleanChapter(name) {
+  const n = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (!n || /^[._]/.test(n) || n.includes("..")) return null;
+  return n;
+}
+function cleanFile(name) {
+  let n = String(name || "").normalize("NFC").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, "-").replace(/-+/g, "-").trim().slice(0, 80);
+  n = n.replace(/^[._-]+/, "");
+  if (!n || n.includes("..") || !EXT.test(n)) return null;
+  return n;
+}
+
+const CT = { json: "application/json", md: "text/markdown", txt: "text/plain", html: "text/html", htm: "text/html", pdf: "application/pdf" };
+const contentType = f => (CT[f.split(".").pop().toLowerCase()] || "application/octet-stream") + (/\.pdf$/i.test(f) ? "" : "; charset=utf-8");
+
+async function exists(pathname) {
+  try { await head(pathname); return true; }
+  catch (e) { if (e instanceof BlobNotFoundError) return false; throw e; }
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const configured = !!(process.env.TEACHER_PASSWORD && process.env.BLOB_READ_WRITE_TOKEN);
+  if (req.method === "GET") return res.status(200).json({ ok: true, configured });
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (!configured) return res.status(503).json({ error: "The teacher area is not set up yet (missing settings on Vercel)." });
+
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+  if (blocked(ip)) return res.status(429).json({ error: "Too many wrong passwords. Try again in 15 minutes." });
+
+  let body = req.body || {};
+  if (typeof body === "string") { try { body = JSON.parse(body || "{}"); } catch { body = {}; } }
+  if (!passwordOk(body.password)) { fail(ip); return res.status(401).json({ error: "Wrong password." }); }
+
+  try {
+    if (body.action === "login" || body.action === "list") {
+      const files = (await allBlobs()).map(f => ({ chapter: f.chapter, name: f.name, size: f.size, uploadedAt: f.uploadedAt }));
+      return res.status(200).json({ ok: true, files });
+    }
+
+    if (body.action === "upload") {
+      const chapter = cleanChapter(body.chapter);
+      const file = cleanFile(body.filename);
+      if (!chapter) return res.status(400).json({ error: "Please choose a valid chapter name." });
+      if (!file) return res.status(400).json({ error: "File type not supported. Use .json, .md, .txt, .html or .pdf." });
+      const bytes = Buffer.from(String(body.content || ""), "base64");
+      if (!bytes.length) return res.status(400).json({ error: "The file is empty." });
+      if (bytes.length > MAX_BYTES) return res.status(413).json({ error: "The file is too big (3 MB max)." });
+
+      // Un .json doit être un quiz, des flashcards ou une leçon que le site sait lire.
+      let detected = null;
+      if (/\.json$/i.test(file)) {
+        try { detected = describeJson(bytes.toString("utf8")).type; }
+        catch { return res.status(400).json({ error: "This JSON file isn't a quiz, flashcards or lesson the site can read." }); }
+      }
+
+      const pathname = `${PREFIX}${chapter}/${file}`;
+      const already = await exists(pathname);
+      if (already && !body.overwrite) return res.status(409).json({ error: "A file with this name already exists in this chapter.", exists: true });
+
+      await put(pathname, bytes, {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: contentType(file),
+        cacheControlMaxAge: 60
+      });
+      return res.status(200).json({ ok: true, chapter, file, type: detected, updated: already });
+    }
+
+    if (body.action === "delete") {
+      const chapter = cleanChapter(body.chapter);
+      const file = cleanFile(body.filename);
+      if (!chapter || !file) return res.status(400).json({ error: "Unknown file." });
+      const pathname = `${PREFIX}${chapter}/${file}`;
+      if (!(await exists(pathname))) return res.status(404).json({ error: "This file is already gone." });
+      await del(pathname);
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(400).json({ error: "Unknown action." });
+  } catch (e) {
+    return res.status(502).json({ error: "Could not reach the file storage. Check the Blob store on Vercel." });
+  }
+};

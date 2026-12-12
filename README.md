@@ -8,35 +8,26 @@ Simple, sobre, bleu marine et blanc. Pas de compte, pas de serveur : la progress
 - **Studio** : l'élève crée ses propres quiz et flashcards.
 - **Importer** : il range ses créations dans le dossier « Importés » (ou importe un fichier reçu d'un ami).
 - **Compte** : pseudo, éclairs, lunettes, activités terminées, réinitialisation.
+- **Teacher area** : le prof ajoute des fichiers ou colle une réponse de Claude, sans passer par GitHub.
 - Navigation dans une barre latérale à gauche (en bas sur mobile), **thème clair / sombre**.
 
 👉 **Vous êtes le professeur ?** Lisez le [Guide du professeur](GUIDE-PROF.md).
 
 ---
 
-## Mettre le site en ligne (une seule fois)
+## Mettre le site en ligne (Vercel uniquement)
 
-### Option A : GitHub Pages (gratuit)
-1. Sur GitHub : **Settings → Pages**.
-2. Dans *Branch*, choisissez **main** et **/ (root)**, puis **Save**.
-3. Après une minute, le site est en ligne à l'adresse `https://<votre-pseudo>.github.io/bod-tests/`.
+Tout est dans **[DEPLOY.md](DEPLOY.md)** : création du projet Vercel, stockage Blob, mot de passe professeur.
 
-### Option B : Vercel (gratuit)
-1. Sur [vercel.com](https://vercel.com), **Add New → Project**, puis importez le dépôt `bod-tests`.
-2. Cliquez sur **Deploy** sans rien changer (le fichier `vercel.json` s'occupe de tout).
+À chaque mise en ligne, Vercel lance `scripts/build-site.mjs` : il recrée la liste des chapitres livrés avec le site
+(`chapitres/index.json`) puis prépare le site dans `public/`.
 
-Ensuite, chaque fichier ajouté dans `chapitres/` apparaît tout seul sur le site.
+## Espace professeur
 
-## Comment le site trouve les fichiers ?
-
-Un site statique ne sait pas lire le contenu d'un dossier. Bod'Tests utilise donc deux méthodes, sans aucun réglage :
-
-1. **Sur GitHub Pages**, le site demande directement à GitHub la liste des fichiers (API publique) : un nouveau fichier est visible tout de suite.
-2. **Partout ailleurs**, il lit `chapitres/index.json`. Ce fichier est recréé automatiquement :
-   - par **GitHub Actions** (`.github/workflows/liste-des-chapitres.yml`) à chaque ajout dans `chapitres/` ;
-   - par **Vercel** à chaque déploiement (`vercel.json`).
-
-Pas besoin de toucher à `index.json` à la main.
+`api/teacher.js` est une fonction serveur Vercel. Le professeur se connecte avec un mot de passe
+(`TEACHER_PASSWORD`) et envoie des fichiers, rangés dans **Vercel Blob** (`chapitres/<chapitre>/<fichier>`).
+`api/content.js` donne la liste de ces fichiers au site, qui l'ajoute aux chapitres livrés avec le site.
+Le prof voit ses fichiers en ligne en quelques secondes, sans nouvelle mise en ligne.
 
 ## Le logo
 
@@ -51,7 +42,10 @@ assets/css/style.css    le style (couleurs en haut du fichier)
 assets/js/              store (progression), fx (animations anime.js), content (chapitres),
                         players (quiz, cartes, leçons), pages, app (navigation)
 chapitres/              un dossier = un chapitre (+ index.json, généré automatiquement)
-scripts/build-manifest.mjs   génère chapitres/index.json
+api/teacher.js          espace professeur : envoi et suppression de fichiers (Vercel Blob)
+api/content.js          liste publique des fichiers ajoutés par le prof
+api/_lib.js             outils partagés par les deux fonctions
+scripts/build-site.mjs  prépare le site pour Vercel (appelle build-manifest.mjs)
 ```
 
 Icônes : [Pixelarticons](https://pixelarticons.com) (style pixel, licence MIT, voir `assets/icons/`).
@@ -64,3 +58,4 @@ Si l'élève a activé « réduire les animations » sur son appareil, le site r
 python3 -m http.server 8000
 ```
 puis ouvrez http://localhost:8000 (ouvrir `index.html` en double-cliquant ne suffit pas, le navigateur bloque la lecture des fichiers).
+L'espace professeur ne marche qu'en ligne sur Vercel (ou avec `vercel dev`).
