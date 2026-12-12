@@ -35,6 +35,19 @@ function passwordOk(given) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// Jeton de session : « expiration.signature ». La signature dépend du mot de passe (HMAC) :
+// le navigateur ne garde jamais le mot de passe, et changer le mot de passe sur Vercel annule tous les jetons.
+const TOKEN_LIFE = 8 * 60 * 60 * 1000;
+const sign = exp => crypto.createHmac("sha256", process.env.TEACHER_PASSWORD || "").update("bodtests-teacher:" + exp).digest("base64url");
+const makeToken = () => { const exp = Date.now() + TOKEN_LIFE; return exp + "." + sign(exp); };
+function tokenOk(token) {
+  if (!process.env.TEACHER_PASSWORD || typeof token !== "string") return false;
+  const [exp, sig] = token.split(".");
+  if (!/^\d{13}$/.test(exp || "") || !sig || +exp < Date.now() || +exp > Date.now() + TOKEN_LIFE) return false;
+  const a = Buffer.from(sig), b = Buffer.from(sign(exp));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 // Noms sûrs : pas de « / », pas de « .. », pas de caractères interdits sous Windows.
 function cleanChapter(name) {
   const n = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -90,13 +103,17 @@ module.exports = async (req, res) => {
 
   let body = req.body || {};
   if (typeof body === "string") { try { body = JSON.parse(body || "{}"); } catch { body = {}; } }
-  if (!passwordOk(body.password)) { fail(ip); return res.status(401).json({ error: "Wrong password." }); }
+  const byPassword = body.password != null && passwordOk(body.password);
+  if (!byPassword && !tokenOk(body.token)) {
+    fail(ip);
+    return res.status(401).json({ error: body.password != null ? "Wrong password." : "Please log in again." });
+  }
 
   try {
     if (body.action === "login" || body.action === "list") {
       const [blobs, settings] = await Promise.all([allBlobs(), readJson(SETTINGS, {})]);
       const files = blobs.map(f => ({ chapter: f.chapter, name: f.name, size: f.size, uploadedAt: f.uploadedAt }));
-      return res.status(200).json({ ok: true, files, settings: settings || {} });
+      return res.status(200).json({ ok: true, files, settings: settings || {}, ...(body.action === "login" && { token: byPassword ? makeToken() : body.token }) });
     }
 
     if (body.action === "history") {

@@ -2,10 +2,12 @@
    puis dépose des fichiers (ou colle une réponse de Claude). Les fichiers sont envoyés à api/teacher.js,
    qui les range dans le stockage Vercel Blob : ils apparaissent sur le site en quelques secondes.
    Onglets : Add files (envoi), Studio (créer un quiz, des cartes ou une leçon), Chapters (nom et icône), History.
-   Le mot de passe est gardé seulement le temps de l'onglet (sessionStorage). */
+   Le mot de passe n'est jamais gardé dans le navigateur : le serveur donne un jeton signé, valable 8 h,
+   gardé seulement le temps de l'onglet (sessionStorage). */
 (function () {
   const { esc, h } = Players;
-  const KEY = "bodtests.teacher";
+  const KEY = "bodtests.teacher.token";
+  try { sessionStorage.removeItem("bodtests.teacher"); } catch {} // ancienne version : gardait le mot de passe
   const NEW = "__new__";
   const getPw = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const setPw = v => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} };
@@ -63,7 +65,7 @@
       return;
     }
     if (getPw()) {
-      const r = await call({ action: "login", password: getPw() });
+      const r = await call({ action: "login", token: getPw() });
       if (r.status === 200) return dashboard(root, r.data);
       setPw("");
     }
@@ -88,7 +90,8 @@
       btn.disabled = true;
       const r = await call({ action: "login", password: input.value });
       btn.disabled = false;
-      if (r.status === 200) { setPw(input.value); Fx.toast("Welcome, teacher!", "teach"); return dashboard(root, r.data); }
+      input.value = "";
+      if (r.status === 200) { setPw(r.data.token || ""); Fx.toast("Welcome, teacher!", "teach"); return dashboard(root, r.data); }
       const err = form.querySelector(".form-error");
       err.hidden = false;
       err.querySelector("span").textContent = r.data.error || "Something went wrong.";
@@ -124,7 +127,7 @@
 
     async function reload(withList, initial) {
       if (withList) {
-        const r = await call({ action: "list", password: getPw() });
+        const r = await call({ action: "list", token: getPw() });
         if (r.status === 401) { setPw(""); login(root); return false; }
         if (r.status === 200) { S.files = r.data.files || []; S.settings = r.data.settings || {}; }
       }
@@ -205,7 +208,7 @@
     }
 
     async function upload(chap, filename, content, overwrite, source) {
-      const r = await call({ action: "upload", password: getPw(), chapter: chap, filename, content, overwrite: !!overwrite, source });
+      const r = await call({ action: "upload", token: getPw(), chapter: chap, filename, content, overwrite: !!overwrite, source });
       if (r.status === 200) { S.files = S.files.filter(f => !(f.chapter === r.data.chapter && f.name === r.data.file)); S.files.push({ chapter: r.data.chapter, name: r.data.file, uploadedAt: new Date().toISOString() }); reload(true); }
       if (r.status === 401) { setPw(""); Fx.toast("Please log in again.", "lock"); login(root); }
       return r;
@@ -364,7 +367,7 @@
             del.onclick = async () => {
               if (!armed) { armed = true; del.classList.add("danger"); del.querySelector("span").textContent = "Sure? Click again"; setTimeout(() => { armed = false; if (del.isConnected) { del.classList.remove("danger"); del.querySelector("span").textContent = "Delete"; } }, 4000); return; }
               del.disabled = true;
-              const r = await call({ action: "delete", password: getPw(), chapter: ch, filename: f.name });
+              const r = await call({ action: "delete", token: getPw(), chapter: ch, filename: f.name });
               if (r.status === 200 || r.status === 404) { Fx.toast("File deleted", "trash"); S.files = S.files.filter(x => x !== f); await reload(true); renderMine(); stats(); }
               else if (r.status === 401) { setPw(""); login(root); }
               else { del.disabled = false; Fx.toast(r.data.error || "Something went wrong.", "warning-diamond"); }
@@ -554,7 +557,7 @@
       }));
     }
     async function saveChapter(chapter, title, icon, create, restored) {
-      const r = await call({ action: "chapter", password: getPw(), chapter, title, icon, create: !!create, restored: !!restored });
+      const r = await call({ action: "chapter", token: getPw(), chapter, title, icon, create: !!create, restored: !!restored });
       if (r.status === 200) { S.settings = r.data.settings || S.settings; await reload(false); stats(); return true; }
       if (r.status === 401) { setPw(""); login(root); return false; }
       Fx.toast(r.data.error || "Something went wrong.", "warning-diamond");
@@ -620,7 +623,7 @@
             return;
           }
           delBtn.disabled = true;
-          const r = await call({ action: "deleteChapter", password: getPw(), chapter: ch });
+          const r = await call({ action: "deleteChapter", token: getPw(), chapter: ch });
           if (r.status === 401) { setPw(""); login(root); return; }
           if (r.status !== 200) { delBtn.disabled = false; Fx.toast(r.data.error || "Something went wrong.", "warning-diamond"); return; }
           S.settings = r.data.settings || S.settings;
@@ -669,7 +672,7 @@
           <button class="chip" data-f="chapter">${Icon("folder")}Chapters</button>
         </div>
         <div class="list" data-list><div class="muted">Loading…</div></div>`;
-      const r = await call({ action: "history", password: getPw() });
+      const r = await call({ action: "history", token: getPw() });
       if (r.status === 401) { setPw(""); login(root); return; }
       const all = (r.data && r.data.history) || [];
       const list = pane.querySelector("[data-list]");
