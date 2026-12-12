@@ -5,13 +5,18 @@ const { allBlobs, describeJson } = require("./_lib.js");
 // Petit cache en mémoire : un .json n'est relu que s'il a changé.
 const meta = new Map();
 async function metaFor(f) {
-  if (!/\.json$/i.test(f.name)) return {};
+  if (!/\.(json|html?)$/i.test(f.name)) return {};
   const key = f.url + "|" + f.uploadedAt;
   if (meta.has(key)) return meta.get(key);
   let m = {};
   try {
     const r = await fetch(f.url + "?v=" + encodeURIComponent(String(f.uploadedAt)));
-    if (r.ok) m = describeJson(await r.text());
+    if (r.ok && /\.json$/i.test(f.name)) m = describeJson(await r.text());
+    // Page HTML : on prend son <title> comme titre, et le type d'après le nom du fichier.
+    else if (r.ok) {
+      const t = (await r.text()).match(/<title[^>]*>([^<]{1,120})<\/title>/i);
+      if (t) m = { title: t[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() };
+    }
   } catch {}
   meta.set(key, m);
   return m;

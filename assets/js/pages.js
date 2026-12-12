@@ -121,11 +121,21 @@
       const status = info
         ? `<span class="status done">${Icon("check")} Done${info.best != null ? ` · ${score(info.best)}/20` : ""}</span>`
         : `<span class="status">${Icon("sparkles")} To do</span>`;
-      const el = h(`<a class="file" href="${fileHref(c, f)}" data-type="${f.type}">
+      // Une page .html ou .pdf s'ouvre dans un nouvel onglet ; les éclairs arrivent tout de suite (une fois).
+      const isPage = !f.studio && /\.(html?|pdf)$/i.test(f.name);
+      const el = h(`<a class="file" href="${isPage ? esc(f.path) : fileHref(c, f)}" ${isPage ? `target="_blank" rel="noopener"` : ""} data-type="${f.type}">
         <div class="file-top">${tile(f.type)}<div><div class="file-type">${T(f.type).label}</div><div class="file-title">${esc(f.title)}</div></div></div>
         <p class="file-desc">${esc(f.description || "")}</p>
-        <div class="file-foot">${status}<span class="go">${info ? "Redo" : "Start"} ${Icon("arrow-right")}</span></div>
+        <div class="file-foot">${status}<span class="go">${isPage ? "Open" : info ? "Redo" : "Start"} ${Icon(isPage ? "external-link" : "arrow-right")}</span></div>
       </a>`);
+      if (isPage) el.addEventListener("click", () => {
+        if (Store.isDone(f.key)) return;
+        const gains = Store.complete(f.key, { type: f.type, title: f.title });
+        const st = el.querySelector(".file-foot .status");
+        st.className = "status done"; st.innerHTML = `${Icon("check")} Done`;
+        Fx.toast(`+${gains.bolts} bolts!`, "zap");
+        Fx.reward(el, gains.bolts, gains.glasses);
+      });
       el.style.opacity = 0;
       files.appendChild(el);
     });
